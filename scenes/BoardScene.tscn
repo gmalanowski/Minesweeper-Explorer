@@ -1,0 +1,251 @@
+[gd_scene load_steps=10 format=3 uid="uid://boardscene_01"]
+
+[ext_resource type="Script" path="res://scenes/BoardScene.gd" id="1_bs"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_pl"]
+[ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="4_pau"]
+[ext_resource type="Script" path="res://scripts/board_overlay_fit.gd" id="5_ofit"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(48, 0.2, 48)
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(48, 0.2, 48)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_mine_panel"]
+bg_color = Color(0.015, 0.017, 0.02, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.58, 0.18, 0.42)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 16
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_mine_button"]
+bg_color = Color(0.08, 0.28, 0.62, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.62, 1, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="BoardScene" type="Node3D"]
+script = ExtResource("1_bs")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 12, 10)
+light_energy = 1.28
+shadow_enabled = true
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 95.0
+shadow_opacity = 0.8
+light_specular = 0.48
+light_angular_distance = 0.55
+light_indirect_energy = 0.2
+light_color = Color(1, 0.98, 0.93, 1)
+
+[node name="BoardFrame" type="Node3D" parent="."]
+
+[node name="MineExplosion" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+emitting = false
+amount = 40
+lifetime = 0.42
+one_shot = true
+explosiveness = 0.95
+
+[node name="RoomFloor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoomFloor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomFloor"]
+shape = SubResource("BoxShape_floor")
+
+[node name="RoomShell" type="Node3D" parent="."]
+
+[node name="BoardRoot" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_pl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 10)
+mouse_look_enabled = false
+
+[node name="CanvasLayerHUD" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="HUD" parent="CanvasLayerHUD" instance=ExtResource("3_hud")]
+
+[node name="CanvasLayerPause" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="PauseMenu" parent="CanvasLayerPause" instance=ExtResource("4_pau")]
+
+[node name="CanvasLayerOverlay" type="CanvasLayer" parent="."]
+layer = 55
+
+[node name="OverlayRoot" type="Control" parent="CanvasLayerOverlay"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ofit")
+
+[node name="WinPanel" type="Panel" parent="CanvasLayerOverlay/OverlayRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayerOverlay/OverlayRoot/WinPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Lbl" type="Label" parent="CanvasLayerOverlay/OverlayRoot/WinPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Board cleared."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ToHubBtn" type="Button" parent="CanvasLayerOverlay/OverlayRoot/WinPanel/VBox"]
+layout_mode = 2
+text = "Return to City"
+
+[node name="MinePanel" type="Control" parent="CanvasLayerOverlay/OverlayRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopDock" type="Control" parent="CanvasLayerOverlay/OverlayRoot/MinePanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 18.0
+offset_right = 360.0
+offset_bottom = 168.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayerOverlay/OverlayRoot/MinePanel/TopDock"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_mine_panel")
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayerOverlay/OverlayRoot/MinePanel/TopDock/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayerOverlay/OverlayRoot/MinePanel/TopDock/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="CanvasLayerOverlay/OverlayRoot/MinePanel/TopDock/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.68, 0.18, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.88)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+text = "Mine triggered"
+horizontal_alignment = 1
+
+[node name="Lbl" type="Label" parent="CanvasLayerOverlay/OverlayRoot/MinePanel/TopDock/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.82)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 15
+text = "−50 points and −1 life. Check the blast on the board, then continue."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ContinueBtn" type="Button" parent="CanvasLayerOverlay/OverlayRoot/MinePanel/TopDock/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBox_mine_button")
+theme_override_styles/hover = SubResource("StyleBox_mine_button")
+theme_override_styles/pressed = SubResource("StyleBox_mine_button")
+text = "Continue — new board"
+
+[node name="AllDonePanel" type="Panel" parent="CanvasLayerOverlay/OverlayRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -140.0
+offset_right = 260.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayerOverlay/OverlayRoot/AllDonePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Lbl" type="Label" parent="CanvasLayerOverlay/OverlayRoot/AllDonePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "All buildings completed."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SummaryBtn" type="Button" parent="CanvasLayerOverlay/OverlayRoot/AllDonePanel/VBox"]
+layout_mode = 2
+text = "View summary / end run"

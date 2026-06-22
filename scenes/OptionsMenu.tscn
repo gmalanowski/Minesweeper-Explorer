@@ -1,0 +1,188 @@
+[gd_scene load_steps=4 format=3 uid="uid://options_menu_01"]
+
+[ext_resource type="Script" path="res://scenes/OptionsMenu.gd" id="1_opt"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0.012, 0.014, 0.02, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.2)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 16
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_btn"]
+bg_color = Color(0.06, 0.22, 0.52, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.58, 1, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="OptionsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_opt")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Dim"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Dim/Center"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Margin" type="MarginContainer" parent="Dim/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="Dim/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.88)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 34
+text = "Options"
+horizontal_alignment = 1
+
+[node name="RowFullscreen" type="HBoxContainer" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LblFs" type="Label" parent="Dim/Center/Panel/Margin/VBox/RowFullscreen"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Fullscreen"
+
+[node name="ChkFullscreen" type="CheckButton" parent="Dim/Center/Panel/Margin/VBox/RowFullscreen"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "On"
+
+[node name="RowResolution" type="HBoxContainer" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LblRes" type="Label" parent="Dim/Center/Panel/Margin/VBox/RowResolution"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Resolution"
+
+[node name="OptResolution" type="OptionButton" parent="Dim/Center/Panel/Margin/VBox/RowResolution"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+
+[node name="LblResHint" type="Label" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+autowrap_mode = 2
+
+[node name="Sep1" type="HSeparator" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="RowMaster" type="VBoxContainer" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblMaster" type="Label" parent="Dim/Center/Panel/Margin/VBox/RowMaster"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Master volume"
+
+[node name="SliderMaster" type="HSlider" parent="Dim/Center/Panel/Margin/VBox/RowMaster"]
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="RowSfx" type="VBoxContainer" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblSfx" type="Label" parent="Dim/Center/Panel/Margin/VBox/RowSfx"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "SFX volume"
+
+[node name="SliderSfx" type="HSlider" parent="Dim/Center/Panel/Margin/VBox/RowSfx"]
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="RowMusic" type="VBoxContainer" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblMusic" type="Label" parent="Dim/Center/Panel/Margin/VBox/RowMusic"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Music volume"
+
+[node name="SliderMusic" type="HSlider" parent="Dim/Center/Panel/Margin/VBox/RowMusic"]
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.7
+
+[node name="LblMusicNote" type="Label" parent="Dim/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+autowrap_mode = 2
+
+[node name="BtnBack" type="Button" parent="Dim/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_btn")
+theme_override_styles/hover = SubResource("StyleBox_btn")
+theme_override_styles/pressed = SubResource("StyleBox_btn")
+text = "Back"

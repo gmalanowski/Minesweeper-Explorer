@@ -1,0 +1,60 @@
+[gd_scene load_steps=6 format=3 uid="uid://tile_scene_01"]
+
+[ext_resource type="Script" path="res://scenes/Tile.gd" id="1_tile"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cell"]
+size = Vector3(0.34, 0.06, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape_cell"]
+size = Vector3(0.34, 0.06, 0.34)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+top_radius = 0.025
+bottom_radius = 0.03
+height = 0.22
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_flag_cloth"]
+size = Vector3(0.16, 0.02, 0.12)
+
+[sub_resource type="SphereMesh" id="SphereMesh_mine"]
+radius = 0.11
+height = 0.22
+radial_segments = 8
+rings = 6
+
+[node name="Tile" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 1
+input_ray_pickable = true
+script = ExtResource("1_tile")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_cell")
+
+[node name="FlagPole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.14, -0.1)
+visible = false
+mesh = SubResource("CylinderMesh_pole")
+
+[node name="FlagCloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -0.02, 0.24, -0.06)
+visible = false
+mesh = SubResource("BoxMesh_flag_cloth")
+
+[node name="MineDetail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+visible = false
+mesh = SubResource("SphereMesh_mine")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_cell")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+text = ""
+pixel_size = 0.012
+billboard = 1
+outline_size = 12
+outline_modulate = Color(0, 0, 0, 0.78)

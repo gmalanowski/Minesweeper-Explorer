@@ -1,0 +1,386 @@
+extends Node
+## Autoload singleton: central game state and scene flow (Godot 4).
+## Add as Autoload: Project → Project Settings → Autoload → Path: res://autoload/GameManager.gd
+## → Node Name: GameManager → Enable “Singleton” → Add.
+
+# ---------------------------------------------------------------------------
+# High-level mode (where the player is and what UI rules apply)
+# ---------------------------------------------------------------------------
+
+enum GameState {
+	CITY, ## Exploring CityHub; board logic inactive.
+	BOARD, ## Minesweeper board scene; level timer runs.
+	PAUSED, ## Tree paused (ESC); previous state stored for resume.
+	GAME_OVER, ## Terminal loss; summary scene follows.
+	LEVEL_COMPLETE, ## Current board cleared; may still be in BoardScene until return.
+}
+
+enum ResultsScreen { NONE, GAME_OVER, LEVEL_COMPLETE, RUN_VICTORY }
+
+# ---------------------------------------------------------------------------
+# Signals — emit whenever the matching value changes (for HUD, menus, etc.)
+# ---------------------------------------------------------------------------
+
+signal score_changed(new_score: int)
+signal lives_changed(new_lives: int)
+signal flags_remaining_changed(new_value: int)
+signal timer_changed(new_seconds: float)
+signal game_state_changed(new_state: GameState)
+## Emitted when the run-wide clock changes (used by Game Over summary).
+signal run_time_changed(new_seconds: float)
+## Building unlock progression (hub labels / which doors open).
+signal unlock_changed(highest_unlocked_building: int)
+
+const STARTING_LIVES: int = 3
+const BUILDING_COUNT: int = 4
+
+## Autoload name used in code: GameManager.score, GameManager.lives, etc.
+var score: int = 0
+var lives: int = STARTING_LIVES
+## Index of the building / difficulty tier last started (see start_level).
+var current_level: int = 0
+## Mines left to flag (or UI convention: mines minus flags placed); synced from BoardScene.
+var flags_remaining: int = 0
+## Per-level timer (seconds), advanced while on BOARD and not paused.
+var timer: float = 0.0
+var game_state: GameState = GameState.CITY
+
+## Total run time (seconds), incremented in CITY and BOARD when not paused.
+var run_elapsed_sec: float = 0.0
+
+## Which building the player is entering when BoardScene loads.
+var pending_building_index: int = 0
+## If set by `start_level` (grid_width / grid_height / mine_count), BoardScene uses this instead of DifficultyPresets. Cleared after BoardScene reads it.
+var pending_custom_level: Dictionary = {}
+## Bit i = 1 once building i has been cleared at least once this run.
+var buildings_cleared_mask: int = 0
+## Highest building index the player may enter (0 .. BUILDING_COUNT-1).
+var highest_unlocked_building_index: int = 0
+## True after any life loss this run (used for streak scoring).
+var run_life_lost: bool = false
+
+## Passed to GameOverMenu for copy.
+var last_run_summary_reason: String = ""
+var last_run_summary_victory: bool = false
+## Which summary UI to show on `GameOverMenu.tscn`.
+var last_results_screen: ResultsScreen = ResultsScreen.NONE
+## Snapshot for results UI (level timer at loss/win, or run time for run victory).
+var last_summary_display_time: float = 0.0
+var last_summary_hints_left: int = 0
+var last_summary_hints_total: int = 0
+var last_summary_flags_remaining: int = 0
+var last_summary_flags_total: int = 0
+var last_summary_building_name: String = ""
+## Last `start_level` payload for Restart Level.
+var last_level_start_data: Dictionary = {}
+
+## Remember CITY vs BOARD when opening pause.
+var _state_before_pause: GameState = GameState.CITY
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	if game_state == GameState.CITY or game_state == GameState.BOARD:
+		run_elapsed_sec += delta
+		run_time_changed.emit(run_elapsed_sec)
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+## Full new run: scores, lives, masks, timers, state → CITY. Does not change scene.
+func reset_game() -> void:
+	score = 0
+	lives = STARTING_LIVES
+	current_level = 0
+	flags_remaining = 0
+	timer = 0.0
+	run_elapsed_sec = 0.0
+	pending_building_index = 0
+	pending_custom_level.clear()
+	buildings_cleared_mask = 0
+	highest_unlocked_building_index = 0
+	run_life_lost = false
+	last_run_summary_reason = ""
+	last_run_summary_victory = false
+	last_results_screen = ResultsScreen.NONE
+	last_summary_display_time = 0.0
+	last_summary_hints_left = 0
+	last_summary_hints_total = 0
+	last_summary_flags_remaining = 0
+	last_summary_flags_total = 0
+	last_summary_building_name = ""
+	last_level_start_data.clear()
+	get_tree().paused = false
+	_emit_all_stats()
+	_set_state(GameState.CITY)
+	unlock_changed.emit(highest_unlocked_building_index)
+
+
+## Same as reset_game(), then unlock buildings 0..max_building_index (presentation / debug helper).
+func reset_game_with_unlock_up_to(max_building_index: int) -> void:
+	reset_game()
+	highest_unlocked_building_index = clampi(max_building_index, 0, BUILDING_COUNT - 1)
+	unlock_changed.emit(highest_unlocked_building_index)
+
+
+## Begin a board: expects at least `building_index` (int). Optional: `flags_remaining` (int).
+## Sets state BOARD, resets level timer, loads BoardScene.
+func start_level(level_data: Dictionary) -> void:
+	get_tree().paused = false
+	last_level_start_data = level_data.duplicate(true)
+	pending_building_index = int(level_data.get("building_index", 0))
+	current_level = pending_building_index
+	last_summary_building_name = str(level_data.get("difficulty_name", building_name_for_index(pending_building_index)))
+	pending_custom_level.clear()
+	if level_data.has("grid_width") and level_data.has("grid_height") and level_data.has("mine_count"):
+		var gw := clampi(int(level_data["grid_width"]), 4, 48)
+		var gh := clampi(int(level_data["grid_height"]), 4, 48)
+		var max_mines: int = gw * gh - 1
+		var mc := clampi(int(level_data["mine_count"]), 1, maxi(1, max_mines))
+		pending_custom_level = {
+			"id": str(level_data.get("difficulty_name", "Custom")),
+			"w": gw,
+			"h": gh,
+			"mines": mc,
+			"hints": clampi(int(level_data.get("hints", 2)), 0, 99),
+		}
+	if level_data.has("flags_remaining"):
+		set_flags_remaining(int(level_data["flags_remaining"]))
+	elif not pending_custom_level.is_empty():
+		set_flags_remaining(int(pending_custom_level["mines"]))
+	else:
+		var tier := DifficultyPresets.tier_for_building_index(pending_building_index)
+		var preset := DifficultyPresets.get_preset(tier)
+		set_flags_remaining(int(preset["mines"]))
+	reset_level_timer()
+	_set_state(GameState.BOARD)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if is_instance_valid(PrototypeAudio):
+		PrototypeAudio.play_enter_building()
+	if is_instance_valid(ScreenFade) and ScreenFade.has_method(&"flash_color"):
+		await ScreenFade.flash_color(Color(1.0, 0.82, 0.42, 1.0), 0.22, 0.02, 0.12)
+	await _change_scene_with_optional_fade("res://scenes/BoardScene.tscn")
+
+
+## Leave board back to hub; clears pause; state CITY.
+func return_to_city() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_state(GameState.CITY)
+	await _change_scene_with_optional_fade("res://scenes/CityHub.tscn")
+
+
+func go_to_main_menu() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_state(GameState.CITY)
+	await _change_scene_with_optional_fade("res://scenes/Main.tscn")
+
+
+func add_score(amount: int) -> void:
+	score += amount
+	score_changed.emit(score)
+
+
+## Returns true if no lives left (caller should trigger game over flow).
+func lose_life() -> bool:
+	lives -= 1
+	run_life_lost = true
+	lives_changed.emit(lives)
+	return lives <= 0
+
+
+func set_flags_remaining(value: int) -> void:
+	flags_remaining = maxi(0, value)
+	flags_remaining_changed.emit(flags_remaining)
+
+
+func update_results_snapshot(hints_left: int = -1, hints_total: int = -1, flags_total: int = -1) -> void:
+	last_summary_flags_remaining = flags_remaining
+	if hints_left >= 0:
+		last_summary_hints_left = hints_left
+	if hints_total >= 0:
+		last_summary_hints_total = hints_total
+	if flags_total >= 0:
+		last_summary_flags_total = flags_total
+
+
+## Call from BoardScene each physics/process frame while the board is active.
+func update_timer(delta: float) -> void:
+	if game_state != GameState.BOARD:
+		return
+	timer += delta
+	timer_changed.emit(timer)
+
+
+## Reset only the per-level timer (e.g. new board after a non-fatal mine).
+func reset_level_timer() -> void:
+	timer = 0.0
+	timer_changed.emit(timer)
+
+
+func pause_game() -> void:
+	if game_state == GameState.PAUSED:
+		return
+	if game_state == GameState.GAME_OVER:
+		return
+	_state_before_pause = game_state
+	_set_state(GameState.PAUSED)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var root := get_tree().current_scene
+	if root and root.has_node("CanvasLayerPause/PauseMenu"):
+		(root.get_node("CanvasLayerPause/PauseMenu") as Control).visible = true
+
+
+func resume_game() -> void:
+	get_tree().paused = false
+	var root := get_tree().current_scene
+	if root and root.has_node("CanvasLayerPause/PauseMenu"):
+		(root.get_node("CanvasLayerPause/PauseMenu") as Control).visible = false
+	_set_state(_state_before_pause)
+	if _state_before_pause == GameState.BOARD:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Current implementation rule: mine hit applies −50 score; use together with lose_life().
+func apply_mine_penalty() -> void:
+	add_score(-50)
+
+
+## End run with loss or full-run victory: loads results scene.
+func game_over(summary_reason: String = "", victory: bool = false) -> void:
+	get_tree().paused = false
+	last_run_summary_reason = summary_reason
+	last_run_summary_victory = victory
+	last_summary_display_time = run_elapsed_sec if victory else timer
+	last_results_screen = ResultsScreen.RUN_VICTORY if victory else ResultsScreen.GAME_OVER
+	update_results_snapshot()
+	_set_state(GameState.GAME_OVER)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Brief beat so BoardScene can show mine / explosion feedback before the summary scene.
+	if not victory and summary_reason == "You hit a mine.":
+		await get_tree().create_timer(0.65, true).timeout
+	await _change_scene_with_optional_fade("res://scenes/GameOverMenu.tscn")
+
+
+## After a single board clear (not full run victory): results scene with Restart / Hub / Quit.
+func present_level_complete_summary() -> void:
+	get_tree().paused = false
+	last_run_summary_reason = ""
+	last_run_summary_victory = false
+	last_summary_display_time = timer
+	last_results_screen = ResultsScreen.LEVEL_COMPLETE
+	update_results_snapshot()
+	_set_state(GameState.LEVEL_COMPLETE)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	await _change_scene_with_optional_fade("res://scenes/GameOverMenu.tscn")
+
+
+## Reload the last started board using `last_level_start_data`.
+func restart_current_level() -> void:
+	if last_level_start_data.is_empty():
+		return
+	var data := last_level_start_data.duplicate(true)
+	get_tree().paused = false
+	if last_results_screen == ResultsScreen.GAME_OVER:
+		score = 0
+		lives = STARTING_LIVES
+		run_life_lost = false
+		run_elapsed_sec = 0.0
+		_emit_all_stats()
+	await start_level(data)
+
+
+func start_next_level() -> void:
+	var next_building := current_level + 1
+	if next_building >= BUILDING_COUNT or not is_building_enterable(next_building):
+		await return_to_city()
+		return
+	await start_level({
+		"building_index": next_building,
+		"difficulty_name": building_name_for_index(next_building),
+	})
+
+
+## Mark current board as successfully cleared (still in BoardScene until player chooses hub).
+func level_complete() -> void:
+	_set_state(GameState.LEVEL_COMPLETE)
+
+
+# ---------------------------------------------------------------------------
+# Building progression (used by BoardScene + hub)
+# ---------------------------------------------------------------------------
+
+func notify_building_cleared(building_index: int) -> void:
+	buildings_cleared_mask |= (1 << building_index)
+	if building_index == highest_unlocked_building_index and highest_unlocked_building_index < BUILDING_COUNT - 1:
+		highest_unlocked_building_index += 1
+		unlock_changed.emit(highest_unlocked_building_index)
+
+
+func is_building_enterable(building_index: int) -> bool:
+	return building_index <= highest_unlocked_building_index
+
+
+func all_buildings_cleared() -> bool:
+	var mask_all: int = (1 << BUILDING_COUNT) - 1
+	return (buildings_cleared_mask & mask_all) == mask_all
+
+
+func buildings_cleared_count() -> int:
+	var c: int = 0
+	var m: int = buildings_cleared_mask
+	while m > 0:
+		c += m & 1
+		m >>= 1
+	return c
+
+
+func building_name_for_index(building_index: int) -> String:
+	match clampi(building_index, 0, BUILDING_COUNT - 1):
+		0:
+			return "Tutorial Hall"
+		1:
+			return "Office Block"
+		2:
+			return "Warehouse"
+		_:
+			return "Research Center"
+
+
+# ---------------------------------------------------------------------------
+# Internals
+# ---------------------------------------------------------------------------
+
+func _change_scene_with_optional_fade(path: String) -> void:
+	if is_instance_valid(ScreenFade) and ScreenFade.has_method(&"change_scene_to_file"):
+		await ScreenFade.change_scene_to_file(path)
+	else:
+		var err := get_tree().change_scene_to_file(path)
+		if err != OK:
+			push_warning("GameManager: change_scene_to_file failed: %s (%s)" % [path, err])
+	if is_instance_valid(PrototypeAudio):
+		PrototypeAudio.set_music_for_scene_path(path)
+
+
+func _set_state(next: GameState) -> void:
+	game_state = next
+	game_state_changed.emit(game_state)
+
+
+func _emit_all_stats() -> void:
+	score_changed.emit(score)
+	lives_changed.emit(lives)
+	flags_remaining_changed.emit(flags_remaining)
+	timer_changed.emit(timer)
+	run_time_changed.emit(run_elapsed_sec)

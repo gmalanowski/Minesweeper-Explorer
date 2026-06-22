@@ -1,0 +1,356 @@
+[gd_scene load_steps=12 format=3 uid="uid://cityhub_proto_v1"]
+
+[ext_resource type="Script" path="res://scenes/CityHub.gd" id="1_ch"]
+[ext_resource type="Script" path="res://scenes/BuildingEntrance.gd" id="2_be"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="3_pl"]
+[ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="4_pau"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(80, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(80, 0.2, 80)
+
+[sub_resource type="BoxMesh" id="BoxMesh_building"]
+size = Vector3(3, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_building"]
+size = Vector3(3, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_trigger"]
+size = Vector3(5, 4, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+size = Vector3(3.1, 0.14, 3.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_accent"]
+size = Vector3(2.9, 0.62, 0.14)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_prompt"]
+bg_color = Color(0.012, 0.014, 0.018, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.72, 1, 0.28)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 10
+shadow_offset = Vector2(0, 3)
+
+[node name="CityHub" type="Node3D"]
+script = ExtResource("1_ch")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, -0.75, 0.433013, 0, 14, 8)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 110.0
+shadow_opacity = 0.82
+light_specular = 0.52
+light_angular_distance = 0.75
+light_indirect_energy = 0.2
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7, 12)
+light_color = Color(0.82, 0.92, 1, 1)
+light_energy = 0.52
+omni_range = 52.0
+shadow_enabled = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape_floor")
+
+[node name="HubDecor" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="BuildingNorth" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -5)
+script = ExtResource("2_be")
+building_index = 0
+grid_width = 8
+grid_height = 8
+mine_count = 10
+difficulty_name = "Tutorial Hall"
+hints_per_level = 3
+
+[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingNorth/Pick"]
+mesh = SubResource("BoxMesh_building")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingNorth/Pick"]
+shape = SubResource("BoxShape_building")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
+mesh = SubResource("BoxMesh_accent")
+
+[node name="NameLabel" type="Label3D" parent="Buildings/BuildingNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+text = "Tutorial Hall"
+pixel_size = 0.018
+billboard = 1
+outline_size = 8
+
+[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingNorth/EntranceArea"]
+shape = SubResource("BoxShape_trigger")
+
+[node name="BuildingCenter" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -5)
+script = ExtResource("2_be")
+building_index = 1
+grid_width = 12
+grid_height = 12
+mine_count = 20
+difficulty_name = "Office Block"
+hints_per_level = 2
+
+[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingCenter/Pick"]
+mesh = SubResource("BoxMesh_building")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingCenter/Pick"]
+shape = SubResource("BoxShape_building")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
+mesh = SubResource("BoxMesh_accent")
+
+[node name="NameLabel" type="Label3D" parent="Buildings/BuildingCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+text = "Office Block"
+pixel_size = 0.018
+billboard = 1
+outline_size = 8
+
+[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingCenter/EntranceArea"]
+shape = SubResource("BoxShape_trigger")
+
+[node name="BuildingEast" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5)
+script = ExtResource("2_be")
+building_index = 2
+grid_width = 16
+grid_height = 16
+mine_count = 40
+difficulty_name = "Warehouse"
+hints_per_level = 1
+
+[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingEast/Pick"]
+mesh = SubResource("BoxMesh_building")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingEast/Pick"]
+shape = SubResource("BoxShape_building")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
+mesh = SubResource("BoxMesh_accent")
+
+[node name="NameLabel" type="Label3D" parent="Buildings/BuildingEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+text = "Warehouse"
+pixel_size = 0.018
+billboard = 1
+outline_size = 8
+
+[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingEast/EntranceArea"]
+shape = SubResource("BoxShape_trigger")
+
+[node name="BuildingResearchCenter" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -5)
+script = ExtResource("2_be")
+building_index = 3
+grid_width = 20
+grid_height = 20
+mine_count = 60
+difficulty_name = "Research Center"
+hints_per_level = 0
+
+[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingResearchCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingResearchCenter/Pick"]
+mesh = SubResource("BoxMesh_building")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingResearchCenter/Pick"]
+shape = SubResource("BoxShape_building")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingResearchCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingResearchCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
+mesh = SubResource("BoxMesh_accent")
+
+[node name="NameLabel" type="Label3D" parent="Buildings/BuildingResearchCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+text = "Research Center"
+pixel_size = 0.018
+billboard = 1
+outline_size = 8
+
+[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingResearchCenter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingResearchCenter/EntranceArea"]
+shape = SubResource("BoxShape_trigger")
+
+[node name="Player" parent="." instance=ExtResource("3_pl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 15)
+hub_fall_respawn = Vector3(0, 0.2, 15)
+
+[node name="CanvasLayerPause" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="PauseMenu" parent="CanvasLayerPause" instance=ExtResource("4_pau")]
+
+[node name="CanvasLayerHints" type="CanvasLayer" parent="."]
+layer = 25
+
+[node name="CenterBottom" type="Control" parent="CanvasLayerHints"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PromptPanel" type="PanelContainer" parent="CanvasLayerHints/CenterBottom"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -78.0
+offset_right = 330.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_prompt")
+
+[node name="PromptMargin" type="MarginContainer" parent="CanvasLayerHints/CenterBottom/PromptPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 8
+
+[node name="InteractionPrompt" type="Label" parent="CanvasLayerHints/CenterBottom/PromptPanel/PromptMargin"]
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = ""
+
+[node name="TopCenter" type="Control" parent="CanvasLayerHints"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopHintPanel" type="PanelContainer" parent="CanvasLayerHints/TopCenter"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -340.0
+offset_top = 18.0
+offset_right = 340.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_prompt")
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayerHints/TopCenter/TopHintPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 6
+
+[node name="TopHintLabel" type="Label" parent="CanvasLayerHints/TopCenter/TopHintPanel/Margin"]
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.88)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17
+text = "City hub — E: Enter building · Esc: Pause"

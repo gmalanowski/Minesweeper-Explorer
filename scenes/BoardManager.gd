@@ -71,7 +71,7 @@ func reveal_cell(x: int, y: int) -> void:
 	if c["flagged"] or c["revealed"]:
 		return
 	if _first_click:
-		_plant_mines(x, y)
+		_plant_mines(Rect2i(x, y, 1, 1), _mine_total)
 		_compute_adjacency()
 		_first_click = false
 	if c["mine"]:
@@ -151,16 +151,15 @@ func _build_empty_grid() -> void:
 		_grid.append(col)
 
 
-func _plant_mines(safe_x: int, safe_y: int) -> void:
+func _plant_mines(reserved: Rect2i, count: int) -> void:
 	var cells: Array[Vector2i] = []
 	for x in range(width):
 		for y in range(height):
-			if x == safe_x and y == safe_y:
-				continue
-			cells.append(Vector2i(x, y))
+			var cell := Vector2i(x, y)
+			if not reserved.has_point(cell):
+				cells.append(cell)
 	cells.shuffle()
-	var count: int = mini(_mine_total, cells.size())
-	for i in range(count):
+	for i in range(mini(count, cells.size())):
 		var p: Vector2i = cells[i]
 		_grid[p.x][p.y]["mine"] = true
 

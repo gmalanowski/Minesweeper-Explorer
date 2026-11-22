@@ -54,6 +54,7 @@ var pending_building_index: int = 0
 var pending_custom_level: Dictionary = {}
 ## Bit i = 1 once building i has been cleared at least once this run.
 var buildings_cleared_mask: int = 0
+var tutorial_completed: bool = false
 ## Highest building index the player may enter (0 .. BUILDING_COUNT-1).
 var highest_unlocked_building_index: int = 0
 ## True after any life loss this run (used for streak scoring).
@@ -105,6 +106,7 @@ func reset_game() -> void:
 	pending_building_index = 0
 	pending_custom_level.clear()
 	buildings_cleared_mask = 0
+	tutorial_completed = false
 	highest_unlocked_building_index = 0
 	run_life_lost = false
 	last_run_summary_reason = ""

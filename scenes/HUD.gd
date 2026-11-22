@@ -65,6 +65,13 @@ func set_hints(h: int) -> void:
 	_lbl_hints.text = str(h)
 
 
+func set_tutorial_prompt(instruction: String) -> void:
+	var prompt: Label = $BottomBar/BottomMargin/TutorialPrompt
+	prompt.text = instruction
+	prompt.visible = not instruction.is_empty()
+	$BottomBar/BottomMargin/PromptRow.visible = instruction.is_empty()
+
+
 func show_interaction_prompt(text: String) -> void:
 	_interaction_prompt.text = text
 	_interaction_prompt.visible = true

@@ -3,7 +3,7 @@ extends Node3D
 
 const TILE_SCENE := preload("res://scenes/Tile.tscn")
 const CELL_SIZE := 0.36
-const BOARD_CAMERA_TARGET_Y := 0.1
+const BOARD_CENTER := Vector3(0.0, 0.1, 0.0)
 const PEDESTAL_TOP_Y := 0.08
 const TILE_CENTER_Y := PEDESTAL_TOP_Y + 0.034
 
@@ -35,10 +35,13 @@ var _board_camera_dragging: bool = false
 var _board_camera_yaw: float = 0.0
 var _board_camera_pitch: float = deg_to_rad(-48.0)
 var _board_camera_distance: float = 6.0
+var _board_camera_target := BOARD_CENTER
 
 @onready var board_root: Node3D = $BoardRoot
+@onready var _tutorial_ring: MeshInstance3D = $TutorialRing
 @onready var player: CharacterBody3D = $Player
 @onready var _camera: Camera3D = $Player/Camera3D
+@onready var _normal_fov: float = _camera.fov
 @onready var hud: Control = $CanvasLayerHUD/HUD
 @onready var _room_floor_mesh: MeshInstance3D = $RoomFloor/MeshInstance3D
 @onready var _room_shell: Node3D = $RoomShell
@@ -71,7 +74,10 @@ func _ready() -> void:
 	_hints_total = _hints_left
 	GameManager.update_results_snapshot(_hints_left, _hints_total, _mine_total)
 	_ui_state = LevelUiState.PLAYING
-	_board = BoardManager.new()
+	if _building_index == 0 and not GameManager.tutorial_completed:
+		_board = TutorialBoard.new()
+	else:
+		_board = BoardManager.new()
 	_board.setup(_w, _h, _mine_total, _rng)
 	_board.cell_changed.connect(_on_board_cell_changed)
 	_board.board_refresh_requested.connect(_refresh_all_cells_visual)
@@ -81,6 +87,10 @@ func _ready() -> void:
 	_apply_board_visual_baseline()
 	_spawn_board_shell()
 	_rebuild_board_frame()
+	if _board is TutorialBoard:
+		var tutorial := _board as TutorialBoard
+		tutorial.prompt_requested.connect(_show_tutorial_step)
+		tutorial.begin_lesson()
 	_refresh_all_cells_visual()
 	_bind_hud()
 	_bind_overlay_buttons()
@@ -91,6 +101,43 @@ func _ready() -> void:
 	if vp:
 		vp.size_changed.connect(_refit_mine_panel)
 	GameManager.game_state_changed.connect(_on_game_manager_state_changed)
+
+
+func _show_tutorial_step(step: TutorialBoard.Step, retry: bool) -> void:
+	var clue := TutorialBoard.CORNER
+	var instruction: String
+	match step:
+		TutorialBoard.Step.REVEAL_CORNER:
+			instruction = "1/3   Open a tile\nLeft-click the covered corner inside the gold ring."
+			if retry:
+				instruction = "1/3   Open a tile\nUse the left mouse button on the ringed corner tile."
+		TutorialBoard.Step.FLAG_MINE:
+			instruction = "2/3   Read the 1\nOne neighbor is a mine. Right-click the only covered tile touching the ringed 1."
+			if retry:
+				instruction = "2/3   Read the 1\nDiagonals count too. Right-click the covered neighbor of the ringed 1."
+		TutorialBoard.Step.FIND_SAFE:
+			clue = TutorialBoard.EDGE_CLUE
+			instruction = "3/3   Use the flag\nThe ringed 1 already touches a flag. Left-click either of its other covered neighbors."
+			if retry:
+				instruction = "3/3   Use the flag\nThe flag accounts for this 1. Left-click a covered neighbor without a flag."
+		TutorialBoard.Step.FREE_PLAY:
+			GameManager.tutorial_completed = true
+			_tutorial_ring.hide()
+			# The board moves under the pointer as the lesson zooms out.
+			_ui_state = LevelUiState.BLOCKED
+			var pan := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			pan.tween_method(_set_board_camera_target, _board_camera_target, BOARD_CENTER, 0.45)
+			pan.tween_property(_camera, "fov", _normal_fov, 0.45)
+			hud.set_tutorial_prompt("Lesson complete! Reveal the remaining safe tiles to clear Tutorial Hall.")
+			await pan.finished
+			_ui_state = LevelUiState.PLAYING
+			await get_tree().create_timer(3.0, false).timeout
+			hud.set_tutorial_prompt("")
+			return
+	var tile := _cells[clue.x][clue.y] as Tile
+	_tutorial_ring.global_position = tile.global_position + Vector3.UP * 0.055
+	_tutorial_ring.show()
+	hud.set_tutorial_prompt(instruction)
 
 
 func _on_game_manager_state_changed(state: GameManager.GameState) -> void:
@@ -192,6 +239,12 @@ func _setup_board_camera() -> void:
 		board_camera_min_distance,
 		_board_camera_max_distance_effective()
 	)
+	if _tutorial_ring.visible:
+		var corner_neighbor := _cells[TutorialBoard.MINE.x][TutorialBoard.MINE.y] as Tile
+		_board_camera_target = Vector3(corner_neighbor.position.x, BOARD_CENTER.y, corner_neighbor.position.z)
+		_board_camera_distance = board_camera_min_distance
+		_board_camera_pitch = deg_to_rad(-59.0)
+		_camera.fov = 38.0
 	_apply_board_camera_transform()
 
 
@@ -252,14 +305,18 @@ func _update_board_camera_keyboard(delta: float) -> void:
 	_apply_board_camera_transform()
 
 
+func _set_board_camera_target(target: Vector3) -> void:
+	_board_camera_target = target
+	_apply_board_camera_transform()
+
+
 func _apply_board_camera_transform() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(_camera):
 		return
 	_clamp_board_camera_distance()
-	var target := Vector3(0.0, BOARD_CAMERA_TARGET_Y, 0.0)
 	var horizontal_offset := Vector3(sin(_board_camera_yaw), 0.0, cos(_board_camera_yaw)) * _board_camera_distance
 	var camera_height := clampf(tan(-_board_camera_pitch) * _board_camera_distance, 1.6, 4.15)
-	player.global_position = target + horizontal_offset + Vector3(0.0, camera_height - _camera.position.y, 0.0)
+	player.global_position = _board_camera_target + horizontal_offset + Vector3(0.0, camera_height - _camera.position.y, 0.0)
 	player.rotation = Vector3(0.0, _board_camera_yaw, 0.0)
 	_camera.rotation = Vector3(_board_camera_pitch, 0.0, 0.0)
 	var room_half := _room_half_extent() - 1.05

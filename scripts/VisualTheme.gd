@@ -212,37 +212,17 @@ static func tile_hidden_light() -> StandardMaterial3D:
 
 
 static func tile_hidden_uniform() -> StandardMaterial3D:
-	var ramp := Gradient.new()
-	ramp.add_point(0.0, Color(0.14, 0.18, 0.26))
-	ramp.add_point(0.45, Color(0.2, 0.24, 0.34))
-	ramp.add_point(1.0, Color(0.16, 0.2, 0.3))
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color.WHITE
-	m.albedo_texture = _noise_tex_color_ramp(919, 0.1, ramp)
-	m.roughness = 0.82
-	m.metallic = 0.04
-	m.normal_enabled = true
-	m.normal_texture = _noise_tex_normal(920, 0.22, 2.0)
-	m.normal_scale = 0.22
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.20, 0.31, 0.39)
+	material.roughness = 0.90
+	return material
 
 
 static func tile_revealed_safe() -> StandardMaterial3D:
-	var ramp := Gradient.new()
-	ramp.add_point(0.0, Color(0.78, 0.84, 0.92))
-	ramp.add_point(0.5, Color(0.9, 0.93, 0.98))
-	ramp.add_point(1.0, Color(0.84, 0.88, 0.96))
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color.WHITE
-	m.albedo_texture = _noise_tex_color_ramp(909, 0.14, ramp)
-	m.roughness = 0.58
-	m.metallic = 0.06
-	m.normal_enabled = true
-	m.normal_texture = _noise_tex_normal(919, 0.28, 1.2)
-	m.normal_scale = 0.12
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.81, 0.86, 0.85)
+	material.roughness = 0.92
+	return material
 
 
 static func tile_mine() -> StandardMaterial3D:

@@ -3,18 +3,21 @@ extends Node3D
 
 const TILE_SCENE := preload("res://scenes/Tile.tscn")
 const CELL_SIZE := 0.36
-const BOARD_CENTER := Vector3(0.0, 0.1, 0.0)
 const PEDESTAL_TOP_Y := 0.08
 const TILE_CENTER_Y := PEDESTAL_TOP_Y + 0.034
+const BOARD_CENTER := Vector3(0.0, TILE_CENTER_Y + 0.03, 0.0)
+const BOARD_FOV := 44.0
+const HOME_PITCH := -PI * 0.37
+const LESSON_HALF_SIZE := Vector2(0.98, 0.90)
+const MIN_ZOOM := 0.65
+const MAX_ZOOM := 1.30
 
 enum LevelUiState { PLAYING, PAUSED, WON, BLOCKED }
 
 @export var board_camera_rotate_sensitivity: float = 0.008
-@export var board_camera_zoom_step: float = 0.65
-@export var board_camera_min_distance: float = 2.4
-@export var board_camera_max_distance: float = 12.0
-@export var board_camera_min_pitch: float = -1.22
-@export var board_camera_max_pitch: float = -0.32
+@export var board_camera_zoom_step: float = 0.13
+@export var board_camera_min_pitch: float = -1.40
+@export var board_camera_max_pitch: float = -0.78
 
 var _preset: Dictionary = {}
 var _w: int = 8
@@ -33,16 +36,16 @@ var _ui_state: LevelUiState = LevelUiState.PLAYING
 var _reveal_dust: GPUParticles3D
 var _board_camera_dragging: bool = false
 var _board_camera_yaw: float = 0.0
-var _board_camera_pitch: float = deg_to_rad(-48.0)
-var _board_camera_distance: float = 6.0
-var _board_camera_target := BOARD_CENTER
+var _board_camera_pitch := HOME_PITCH
+var _board_camera_zoom := 1.0
+var _lesson_center := BOARD_CENTER
+var _lesson_focus := 0.0
 
 @onready var board_root: Node3D = $BoardRoot
 @onready var _tutorial_ring: MeshInstance3D = $TutorialRing
 @onready var player: CharacterBody3D = $Player
 @onready var _camera: Camera3D = $Player/Camera3D
-@onready var _normal_fov: float = _camera.fov
-@onready var hud: Control = $CanvasLayerHUD/HUD
+@onready var hud: BoardHUD = $CanvasLayerHUD/HUD
 @onready var _room_floor_mesh: MeshInstance3D = $RoomFloor/MeshInstance3D
 @onready var _room_shell: Node3D = $RoomShell
 @onready var _board_frame: Node3D = $BoardFrame
@@ -125,9 +128,9 @@ func _show_tutorial_step(step: TutorialBoard.Step, retry: bool) -> void:
 			_tutorial_ring.hide()
 			# The board moves under the pointer as the lesson zooms out.
 			_ui_state = LevelUiState.BLOCKED
-			var pan := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			pan.tween_method(_set_board_camera_target, _board_camera_target, BOARD_CENTER, 0.45)
-			pan.tween_property(_camera, "fov", _normal_fov, 0.45)
+			var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_board_camera_zoom = 1.0
+			pan.tween_method(_set_lesson_focus, _lesson_focus, 0.0, 0.45)
 			hud.set_tutorial_prompt("Lesson complete! Reveal the remaining safe tiles to clear Tutorial Hall.")
 			await pan.finished
 			_ui_state = LevelUiState.PLAYING
@@ -152,15 +155,8 @@ func _on_game_manager_state_changed(state: GameManager.GameState) -> void:
 
 
 func _bind_hud() -> void:
-	if not is_instance_valid(hud):
-		return
-	if hud.has_method("bind_level"):
-		hud.bind_level(self)
-	if hud.has_method("set_flags_display"):
-		hud.set_flags_display(_board.get_mine_total() - _board.get_flags_placed())
-	if hud.has_method("set_hints"):
-		hud.set_hints(_hints_left)
-	GameManager.set_flags_remaining(_board.get_mine_total() - _board.get_flags_placed())
+	hud.bind_level(self, Vector2i(_w, _h), _mine_total)
+	hud.set_hints(_hints_left)
 
 
 func _bind_overlay_buttons() -> void:
@@ -173,8 +169,6 @@ func _process(delta: float) -> void:
 		return
 	if _ui_state == LevelUiState.PLAYING and _board.is_playing():
 		GameManager.update_timer(delta)
-		if is_instance_valid(hud) and hud.has_method("set_board_time"):
-			hud.set_board_time(GameManager.timer)
 		_update_board_camera_keyboard(delta)
 
 
@@ -202,7 +196,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ui_state == LevelUiState.PLAYING and _board.is_playing() and event.is_action_pressed(&"hint_request"):
+	if _ui_state != LevelUiState.PLAYING or not _board.is_playing():
+		return
+	if event.is_action_pressed(&"board_fit"):
+		_reset_board_view()
+		_mark_input_handled()
+	elif event.is_action_pressed(&"hint_request"):
 		_try_use_hint()
 
 
@@ -231,41 +230,20 @@ func _setup_board_camera() -> void:
 		pl.velocity = Vector3.ZERO
 		pl.set_physics_process(false)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_board_camera_yaw = 0.0
-	_board_camera_pitch = deg_to_rad(-48.0)
-	var board_span := maxf(float(_w) * CELL_SIZE, float(_h) * CELL_SIZE)
-	_board_camera_distance = clampf(
-		board_span * 1.35,
-		board_camera_min_distance,
-		_board_camera_max_distance_effective()
-	)
+	_camera.fov = BOARD_FOV
 	if _tutorial_ring.visible:
 		var corner_neighbor := _cells[TutorialBoard.MINE.x][TutorialBoard.MINE.y] as Tile
-		_board_camera_target = Vector3(corner_neighbor.position.x, BOARD_CENTER.y, corner_neighbor.position.z)
-		_board_camera_distance = board_camera_min_distance
-		_board_camera_pitch = deg_to_rad(-59.0)
-		_camera.fov = 38.0
+		_lesson_center = Vector3(corner_neighbor.position.x, BOARD_CENTER.y, corner_neighbor.position.z)
+		_lesson_focus = 1.0
+	hud.play_area_changed.connect(_apply_board_camera_transform)
+	_reset_board_view()
+
+
+func _reset_board_view() -> void:
+	_board_camera_yaw = 0.0
+	_board_camera_pitch = HOME_PITCH
+	_board_camera_zoom = 1.0
 	_apply_board_camera_transform()
-
-
-func _board_camera_max_distance_effective() -> float:
-	var room_half := _room_half_extent()
-	var board_span := maxf(float(_w) * CELL_SIZE, float(_h) * CELL_SIZE)
-	var by_room := room_half - 1.15
-	var by_board := board_span * 1.38 + 2.1
-	return clampf(
-		minf(minf(by_room, by_board), board_camera_max_distance),
-		board_camera_min_distance + 0.25,
-		by_room
-	)
-
-
-func _clamp_board_camera_distance() -> void:
-	_board_camera_distance = clampf(
-		_board_camera_distance,
-		board_camera_min_distance,
-		_board_camera_max_distance_effective()
-	)
 
 
 func _rotate_board_camera(relative: Vector2) -> void:
@@ -279,8 +257,7 @@ func _rotate_board_camera(relative: Vector2) -> void:
 
 
 func _zoom_board_camera(amount: float) -> void:
-	_board_camera_distance += amount
-	_clamp_board_camera_distance()
+	_board_camera_zoom = clampf(_board_camera_zoom * exp(amount), MIN_ZOOM, MAX_ZOOM)
 	_apply_board_camera_transform()
 
 
@@ -300,31 +277,40 @@ func _update_board_camera_keyboard(delta: float) -> void:
 		board_camera_min_pitch,
 		board_camera_max_pitch
 	)
-	_board_camera_distance -= zoom_axis * delta * 4.0
-	_clamp_board_camera_distance()
-	_apply_board_camera_transform()
+	_zoom_board_camera(-zoom_axis * delta)
 
 
-func _set_board_camera_target(target: Vector3) -> void:
-	_board_camera_target = target
+func _set_lesson_focus(weight: float) -> void:
+	_lesson_focus = weight
 	_apply_board_camera_transform()
 
 
 func _apply_board_camera_transform() -> void:
-	if not is_instance_valid(player) or not is_instance_valid(_camera):
+	var viewport_size := get_viewport().get_visible_rect().size
+	if viewport_size.x <= 1.0 or viewport_size.y <= 1.0:
 		return
-	_clamp_board_camera_distance()
-	var horizontal_offset := Vector3(sin(_board_camera_yaw), 0.0, cos(_board_camera_yaw)) * _board_camera_distance
-	var camera_height := clampf(tan(-_board_camera_pitch) * _board_camera_distance, 1.6, 4.15)
-	player.global_position = _board_camera_target + horizontal_offset + Vector3(0.0, camera_height - _camera.position.y, 0.0)
-	player.rotation = Vector3(0.0, _board_camera_yaw, 0.0)
-	_camera.rotation = Vector3(_board_camera_pitch, 0.0, 0.0)
-	var room_half := _room_half_extent() - 1.05
-	var pos := player.global_position
-	pos.x = clampf(pos.x, -room_half, room_half)
-	pos.z = clampf(pos.z, -room_half, room_half)
-	pos.y = clampf(pos.y, 1.25, 4.1)
-	player.global_position = pos
+	var area := hud.get_play_area()
+	_camera.keep_aspect = Camera3D.KEEP_HEIGHT if viewport_size.x >= viewport_size.y else Camera3D.KEEP_WIDTH
+	var focal_px := 0.5 * minf(viewport_size.x, viewport_size.y) / tan(deg_to_rad(_camera.fov) * 0.5)
+	var offset := (area.get_center() - viewport_size * 0.5) / focal_px
+	offset.y = -offset.y  # Screen Y points down; camera Y points up.
+	var half_view := area.size * (0.5 / focal_px)
+	var orbit := Basis(Vector3.UP, _board_camera_yaw) * Basis(Vector3.RIGHT, _board_camera_pitch)
+	var half_board := Vector2(_w, _h) * (CELL_SIZE * 0.5) + Vector2(0.16, 0.16)
+	var half_size := half_board.lerp(LESSON_HALF_SIZE, _lesson_focus)
+	var focus := BOARD_CENTER.lerp(_lesson_center, _lesson_focus)
+
+	# Each corner must fit both screen axes. The nearer corners need more distance
+	# in perspective. Account for the off-centre target before choosing the largest bound.
+	var fit_distance := 0.0
+	for x in [-half_size.x, half_size.x]:
+		for z in [-half_size.y, half_size.y]:
+			var corner := orbit.transposed() * Vector3(x, 0.0, z)
+			var reach := (Vector2(corner.x, corner.y) + offset * corner.z).abs() / half_view
+			fit_distance = maxf(fit_distance, corner.z + maxf(reach.x, reach.y))
+	var distance := fit_distance * _board_camera_zoom
+	var eye := focus + orbit * (Vector3(-offset.x, -offset.y, 1.0) * distance)
+	_camera.global_transform = Transform3D(orbit, eye)
 
 
 func _mark_input_handled() -> void:
@@ -355,17 +341,17 @@ func _build_room_shell() -> void:
 		_room_shell.remove_child(c)
 		c.free()
 	var room_half := _room_half_extent()
-	const WALL_H := 4.85
+	var wall_height := room_half
 	const WALL_T := 0.38
 	var wall_mat := VisualTheme.board_room_wall(_building_index)
 	var ceil_mat := VisualTheme.board_room_ceiling(_building_index)
 	var strip_mat := VisualTheme.board_accent_strip(_building_index)
 	var span := room_half * 2.0 + WALL_T * 2.0
-	_add_room_slab(_room_shell, Vector3(0.0, WALL_H * 0.5, -room_half), Vector3(span, WALL_H, WALL_T), wall_mat)
-	_add_room_slab(_room_shell, Vector3(0.0, WALL_H * 0.5, room_half), Vector3(span, WALL_H, WALL_T), wall_mat)
-	_add_room_slab(_room_shell, Vector3(-room_half, WALL_H * 0.5, 0.0), Vector3(WALL_T, WALL_H, span), wall_mat)
-	_add_room_slab(_room_shell, Vector3(room_half, WALL_H * 0.5, 0.0), Vector3(WALL_T, WALL_H, span), wall_mat)
-	_add_room_slab(_room_shell, Vector3(0.0, WALL_H + 0.12, 0.0), Vector3(span, 0.24, span), ceil_mat)
+	_add_room_slab(_room_shell, Vector3(0.0, wall_height * 0.5, -room_half), Vector3(span, wall_height, WALL_T), wall_mat)
+	_add_room_slab(_room_shell, Vector3(0.0, wall_height * 0.5, room_half), Vector3(span, wall_height, WALL_T), wall_mat)
+	_add_room_slab(_room_shell, Vector3(-room_half, wall_height * 0.5, 0.0), Vector3(WALL_T, wall_height, span), wall_mat)
+	_add_room_slab(_room_shell, Vector3(room_half, wall_height * 0.5, 0.0), Vector3(WALL_T, wall_height, span), wall_mat)
+	_add_room_slab(_room_shell, Vector3(0.0, wall_height + 0.12, 0.0), Vector3(span, 0.24, span), ceil_mat)
 	for side in [-1.0, 1.0]:
 		_add_room_slab(
 			_room_shell,
@@ -382,20 +368,20 @@ func _build_room_shell() -> void:
 	for corner in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
 		var pillar := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.height = WALL_H
+		cm.height = wall_height
 		cm.top_radius = 0.22
 		cm.bottom_radius = 0.28
 		cm.radial_segments = 8
 		pillar.mesh = cm
-		pillar.position = Vector3(corner.x * (room_half - 0.55), WALL_H * 0.5, corner.y * (room_half - 0.55))
+		pillar.position = Vector3(corner.x * (room_half - 0.55), wall_height * 0.5, corner.y * (room_half - 0.55))
 		pillar.material_override = wall_mat.duplicate()
 		_room_shell.add_child(pillar)
 	_build_board_pedestal()
 
 
 func _room_half_extent() -> float:
-	var board_half := maxf(float(_w) * CELL_SIZE, float(_h) * CELL_SIZE) * 0.5
-	return clampf(board_half + 4.8, 7.5, 14.0)
+	# Leave clearance for the overview, including an orbit across the board diagonal.
+	return maxf(7.5, Vector2(_w, _h).length() * CELL_SIZE * 2.4 + 1.0)
 
 
 func _add_room_slab(parent: Node3D, pos: Vector3, size: Vector3, mat: StandardMaterial3D) -> void:
@@ -687,8 +673,7 @@ func _try_use_hint() -> void:
 	if _board.reveal_random_safe_unrevealed():
 		_hints_left -= 1
 		GameManager.update_results_snapshot(_hints_left, _hints_total, _mine_total)
-		if is_instance_valid(hud) and hud.has_method("set_hints"):
-			hud.set_hints(_hints_left)
+		hud.set_hints(_hints_left)
 
 
 func _on_tile_reveal_requested(tile: Tile) -> void:
@@ -712,8 +697,6 @@ func _on_tile_flag_requested(tile: Tile) -> void:
 			PrototypeAudio.play_flag_place()
 		elif fp_after < fp_before:
 			PrototypeAudio.play_flag_remove()
-	if is_instance_valid(hud) and hud.has_method("set_flags_display"):
-		hud.set_flags_display(_board.get_mine_total() - _board.get_flags_placed())
 
 
 func _refresh_cell_visual(x: int, y: int) -> void:
@@ -737,8 +720,6 @@ func _refresh_all_cells_visual() -> void:
 	for x in range(_w):
 		for y in range(_h):
 			_refresh_cell_visual(x, y)
-	if is_instance_valid(hud) and hud.has_method("set_flags_display"):
-		hud.set_flags_display(_board.get_mine_total() - _board.get_flags_placed())
 
 
 func get_difficulty_label() -> String:

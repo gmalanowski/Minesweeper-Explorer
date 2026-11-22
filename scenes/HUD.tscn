@@ -1,75 +1,26 @@
-[gd_scene load_steps=6 format=3 uid="uid://hud_scene_01"]
+[gd_scene load_steps=4 format=3 uid="uid://hud_scene_01"]
 
 [ext_resource type="Script" path="res://scenes/HUD.gd" id="1_hud"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_hud_shell"]
-bg_color = Color(0.015, 0.017, 0.02, 0.84)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.18)
-corner_radius_top_left = 10
+[sub_resource type="StyleBoxFlat" id="StyleBox_sidebar"]
+bg_color = Color(0.048, 0.071, 0.09, 0.96)
+border_width_left = 3
+border_color = Color(0.95, 0.66, 0.23, 1)
+corner_radius_top_left = 5
 corner_radius_top_right = 10
+corner_radius_bottom_left = 5
 corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.55)
-shadow_size = 18
-shadow_offset = Vector2(0, 5)
+shadow_color = Color(0.01, 0.02, 0.03, 0.35)
+shadow_size = 6
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
-bg_color = Color(0.075, 0.08, 0.09, 0.74)
-border_width_left = 1
+[sub_resource type="StyleBoxFlat" id="StyleBox_footer"]
+bg_color = Color(0.048, 0.071, 0.09, 0.95)
 border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.12)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_card_hot"]
-bg_color = Color(0.11, 0.08, 0.04, 0.78)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.68, 0.22, 0.36)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_prompt"]
-bg_color = Color(0.012, 0.014, 0.018, 0.88)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.14)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 10
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_message"]
-bg_color = Color(0.015, 0.017, 0.02, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.72, 0.22, 0.34)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 12
-shadow_offset = Vector2(0, 4)
+border_color = Color(0.45, 0.57, 0.62, 0.48)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -81,379 +32,195 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
-[node name="DebugLeftDockBackdrop" type="ColorRect" parent="."]
-visible = false
-z_index = 50
-layout_mode = 0
-anchors_preset = 0
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 304.0
-offset_bottom = 650.0
-mouse_filter = 2
-color = Color(1, 0.15, 0.1, 0.38)
-
 [node name="LeftDock" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(286, 0)
 layout_mode = 0
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 304.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 226.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBox_hud_shell")
+theme_override_styles/panel = SubResource("StyleBox_sidebar")
 
 [node name="Margin" type="MarginContainer" parent="LeftDock"]
 layout_mode = 2
-theme_override_constants/margin_left = 14
+mouse_filter = 2
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="Stack" type="VBoxContainer" parent="LeftDock/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="LevelCard" type="PanelContainer" parent="LeftDock/Margin/Stack"]
+[node name="LblLevel" type="Label" parent="LeftDock/Margin/Stack"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_card_hot")
-
-[node name="LevelMargin" type="MarginContainer" parent="LeftDock/Margin/Stack/LevelCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="LevelBox" type="VBoxContainer" parent="LeftDock/Margin/Stack/LevelCard/LevelMargin"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="LblLevelCaption" type="Label" parent="LeftDock/Margin/Stack/LevelCard/LevelMargin/LevelBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.34, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 13
-text = "Building"
-
-[node name="LblLevel" type="Label" parent="LeftDock/Margin/Stack/LevelCard/LevelMargin/LevelBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.88)
-theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(1, 0.84, 0.54, 1)
 theme_override_font_sizes/font_size = 22
 text = "Tutorial Hall"
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="CoreStats" type="VBoxContainer" parent="LeftDock/Margin/Stack"]
+[node name="BoardSize" type="Label" parent="LeftDock/Margin/Stack"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.82, 0.87, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Separator" type="HSeparator" parent="LeftDock/Margin/Stack"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="LivesCard" type="PanelContainer" parent="LeftDock/Margin/Stack/CoreStats"]
-custom_minimum_size = Vector2(0, 48)
+[node name="Stats" type="GridContainer" parent="LeftDock/Margin/Stack"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_card")
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
 
-[node name="LivesMargin" type="MarginContainer" parent="LeftDock/Margin/Stack/CoreStats/LivesCard"]
+[node name="LivesCaption" type="Label" parent="LeftDock/Margin/Stack/Stats"]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 9
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 9
-
-[node name="LivesRow" type="HBoxContainer" parent="LeftDock/Margin/Stack/CoreStats/LivesCard/LivesMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="LivesIcon" type="Label" parent="LeftDock/Margin/Stack/CoreStats/LivesCard/LivesMargin/LivesRow"]
-custom_minimum_size = Vector2(88, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.85, 0.89, 1)
+theme_override_font_sizes/font_size = 16
 text = "Lives"
-vertical_alignment = 1
 
-[node name="LblLives" type="Label" parent="LeftDock/Margin/Stack/CoreStats/LivesCard/LivesMargin/LivesRow"]
+[node name="LblLives" type="Label" parent="LeftDock/Margin/Stack/Stats"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.92, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 18
-text = "3"
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 
-[node name="FlagsCard" type="PanelContainer" parent="LeftDock/Margin/Stack/CoreStats"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_card")
-
-[node name="FlagsMargin" type="MarginContainer" parent="LeftDock/Margin/Stack/CoreStats/FlagsCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 9
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 9
-
-[node name="FlagsRow" type="HBoxContainer" parent="LeftDock/Margin/Stack/CoreStats/FlagsCard/FlagsMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="FlagsIcon" type="Label" parent="LeftDock/Margin/Stack/CoreStats/FlagsCard/FlagsMargin/FlagsRow"]
-custom_minimum_size = Vector2(88, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
-theme_override_font_sizes/font_size = 15
-text = "Flags"
-vertical_alignment = 1
-
-[node name="LblFlags" type="Label" parent="LeftDock/Margin/Stack/CoreStats/FlagsCard/FlagsMargin/FlagsRow"]
+[node name="FlagsCaption" type="Label" parent="LeftDock/Margin/Stack/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.94, 0.9, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 18
-text = "0"
+theme_override_colors/font_color = Color(0.78, 0.85, 0.89, 1)
+theme_override_font_sizes/font_size = 16
+text = "Flags left"
+
+[node name="LblFlags" type="Label" parent="LeftDock/Margin/Stack/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 
-[node name="TimerCard" type="PanelContainer" parent="LeftDock/Margin/Stack/CoreStats"]
-custom_minimum_size = Vector2(0, 48)
+[node name="TimeCaption" type="Label" parent="LeftDock/Margin/Stack/Stats"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_card")
-
-[node name="TimerMargin" type="MarginContainer" parent="LeftDock/Margin/Stack/CoreStats/TimerCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 9
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 9
-
-[node name="TimerRow" type="HBoxContainer" parent="LeftDock/Margin/Stack/CoreStats/TimerCard/TimerMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="TimerIcon" type="Label" parent="LeftDock/Margin/Stack/CoreStats/TimerCard/TimerMargin/TimerRow"]
-custom_minimum_size = Vector2(88, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.85, 0.89, 1)
+theme_override_font_sizes/font_size = 16
 text = "Time"
-vertical_alignment = 1
 
-[node name="LblTime" type="Label" parent="LeftDock/Margin/Stack/CoreStats/TimerCard/TimerMargin/TimerRow"]
+[node name="LblTime" type="Label" parent="LeftDock/Margin/Stack/Stats"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 18
-text = "00:00"
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 
-[node name="HintsCard" type="PanelContainer" parent="LeftDock/Margin/Stack/CoreStats"]
-custom_minimum_size = Vector2(0, 48)
+[node name="HintsCaption" type="Label" parent="LeftDock/Margin/Stack/Stats"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_card")
-
-[node name="HintsMargin" type="MarginContainer" parent="LeftDock/Margin/Stack/CoreStats/HintsCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 9
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 9
-
-[node name="HintsRow" type="HBoxContainer" parent="LeftDock/Margin/Stack/CoreStats/HintsCard/HintsMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="HintsIcon" type="Label" parent="LeftDock/Margin/Stack/CoreStats/HintsCard/HintsMargin/HintsRow"]
-custom_minimum_size = Vector2(88, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.85, 0.89, 1)
+theme_override_font_sizes/font_size = 16
 text = "Hints"
-vertical_alignment = 1
 
-[node name="LblHints" type="Label" parent="LeftDock/Margin/Stack/CoreStats/HintsCard/HintsMargin/HintsRow"]
+[node name="LblHints" type="Label" parent="LeftDock/Margin/Stack/Stats"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.96, 0.78, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 18
-text = "0"
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 
-[node name="ScoreCard" type="PanelContainer" parent="LeftDock/Margin/Stack"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_card_hot")
-
-[node name="ScoreMargin" type="MarginContainer" parent="LeftDock/Margin/Stack/ScoreCard"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="ScoreRow" type="HBoxContainer" parent="LeftDock/Margin/Stack/ScoreCard/ScoreMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="ScoreIcon" type="Label" parent="LeftDock/Margin/Stack/ScoreCard/ScoreMargin/ScoreRow"]
-custom_minimum_size = Vector2(88, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.34, 1)
-theme_override_font_sizes/font_size = 15
-text = "Score"
-vertical_alignment = 1
-
-[node name="LblScore" type="Label" parent="LeftDock/Margin/Stack/ScoreCard/ScoreMargin/ScoreRow"]
+[node name="ScoreCaption" type="Label" parent="LeftDock/Margin/Stack/Stats"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.92, 0.58, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 20
-text = "0"
+theme_override_colors/font_color = Color(0.78, 0.85, 0.89, 1)
+theme_override_font_sizes/font_size = 16
+text = "Score"
+
+[node name="LblScore" type="Label" parent="LeftDock/Margin/Stack/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.54, 1)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 
 [node name="BottomBar" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -392.0
-offset_top = -86.0
-offset_right = 392.0
-offset_bottom = -18.0
-grow_horizontal = 2
+offset_left = 240.0
+offset_top = -76.0
+offset_right = -14.0
+offset_bottom = -14.0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBox_prompt")
+theme_override_styles/panel = SubResource("StyleBox_footer")
 
 [node name="BottomMargin" type="MarginContainer" parent="BottomBar"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 10
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
 
-[node name="PromptRow" type="HBoxContainer" parent="BottomBar/BottomMargin"]
+[node name="PromptRow" type="HFlowContainer" parent="BottomBar/BottomMargin"]
 layout_mode = 2
-theme_override_constants/separation = 26
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 2
 alignment = 1
 
 [node name="MouseLeft" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.96)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "LMB  Reveal"
 
 [node name="MouseRight" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.96)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "RMB  Flag"
+
+[node name="Orbit" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Drag MMB  Orbit"
+
+[node name="Zoom" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Wheel  Zoom"
+
+[node name="Fit" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "R  Fit board"
 
 [node name="HintKey" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.96)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "H  Hint"
 
 [node name="EscKey" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.72)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 17
-text = "ESC  Pause"
+theme_override_font_sizes/font_size = 16
+text = "Esc  Pause"
 
 [node name="TutorialPrompt" type="Label" parent="BottomBar/BottomMargin"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.67, 1)
+theme_override_colors/font_color = Color(1, 0.89, 0.67, 1)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="InteractionPrompt" type="Label" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -240.0
-offset_top = -144.0
-offset_right = 240.0
-offset_bottom = -102.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-vertical_alignment = 1
-text = ""
-
-[node name="MessageLayer" type="Control" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="MessagePanel" type="PanelContainer" parent="MessageLayer"]
-visible = false
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -58.0
-offset_right = 300.0
-offset_bottom = 58.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBox_message")
-
-[node name="MarginMessage" type="MarginContainer" parent="MessageLayer/MessagePanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
-
-[node name="LblMessage" type="Label" parent="MessageLayer/MessagePanel/MarginMessage"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.84)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-vertical_alignment = 1
-text = ""
-autowrap_mode = 2
-
-[node name="MessageTimer" type="Timer" parent="MessageLayer"]
+[node name="MessageTimer" type="Timer" parent="."]
 one_shot = true

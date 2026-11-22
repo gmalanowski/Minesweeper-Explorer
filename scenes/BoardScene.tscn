@@ -102,7 +102,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 10)
 mouse_look_enabled = false
 
 [node name="CanvasLayerHUD" type="CanvasLayer" parent="."]
-layer = 50
+layer = 20
 
 [node name="HUD" parent="CanvasLayerHUD" instance=ExtResource("3_hud")]
 

@@ -54,7 +54,8 @@ shape = SubResource("BoxShape_cell")
 [node name="Label3D" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 text = ""
-pixel_size = 0.012
+font_size = 48
+pixel_size = 0.0058
 billboard = 1
-outline_size = 12
+outline_size = 3
 outline_modulate = Color(0, 0, 0, 0.78)

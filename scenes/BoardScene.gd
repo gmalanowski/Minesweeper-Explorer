@@ -3,6 +3,7 @@ extends Node3D
 
 const TILE_SCENE := preload("res://scenes/Tile.tscn")
 const OFFICE_DESK := preload("res://scenes/office/OfficeDesk.tscn")
+const RESEARCH_CONSOLE := preload("res://scenes/research/ResearchConsole.tscn")
 const CELL_SIZE := 0.36
 const PEDESTAL_TOP_Y := 0.08
 const TILE_CENTER_Y := PEDESTAL_TOP_Y + 0.034
@@ -95,8 +96,9 @@ func _ready() -> void:
 	_board.many_safe_tiles_revealed.connect(_on_many_safe_tiles_revealed)
 	_apply_board_visual_baseline()
 	_spawn_board_shell()
-	if _building_index == 2:
-		var desk := OFFICE_DESK.instantiate() as OfficeDesk
+	if _building_index in [2, 4]:
+		var workstation := RESEARCH_CONSOLE if _building_index == 4 else OFFICE_DESK
+		var desk := workstation.instantiate() as OfficeDesk
 		_board_frame.add_child(desk)
 		desk.fit_to_grid(Vector2(_w, _h) * CELL_SIZE, PEDESTAL_TOP_Y)
 	else:

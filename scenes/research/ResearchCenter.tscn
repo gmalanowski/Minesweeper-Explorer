@@ -1,0 +1,370 @@
+[gd_scene load_steps=39 format=3]
+
+[ext_resource type="Script" path="res://scenes/CivicEntrance.gd" id="entry"]
+[ext_resource type="Shader" path="res://scenes/office/office_glass.gdshader" id="glass"]
+[ext_resource type="Shader" path="res://scenes/research/dome.gdshader" id="dome"]
+
+[sub_resource type="StandardMaterial3D" id="Ceramic"]
+albedo_color = Color(0.8431, 0.8275, 0.7373, 1)
+
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.2039, 0.2706, 0.3255, 1)
+
+[sub_resource type="StandardMaterial3D" id="Copper"]
+albedo_color = Color(0.7647, 0.6, 0.4039, 1)
+
+[sub_resource type="StandardMaterial3D" id="Seal"]
+albedo_color = Color(0.1176, 0.1882, 0.2196, 1)
+
+[sub_resource type="StandardMaterial3D" id="Basalt"]
+albedo_color = Color(0.3451, 0.4078, 0.4549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Port"]
+albedo_color = Color(0.4667, 0.8, 0.7922, 1)
+
+[sub_resource type="StandardMaterial3D" id="Lamp"]
+albedo_color = Color(0.8941, 0.7333, 0.451, 1)
+resource_local_to_scene = true
+emission_enabled = true
+emission = Color(0.8941, 0.7333, 0.451, 1)
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+resource_local_to_scene = true
+shader = ExtResource("glass")
+shader_parameter/warm = Color(0.5255, 0.8667, 0.8549, 1)
+
+[sub_resource type="ShaderMaterial" id="ShellFinish"]
+shader = ExtResource("dome")
+
+[sub_resource type="BoxMesh" id="MeshInstance3DMesh"]
+size = Vector3(5.3, 2.72, 3.14)
+
+[sub_resource type="BoxShape3D" id="BuildingShape"]
+size = Vector3(5.3, 2.72, 3.14)
+
+[sub_resource type="BoxShape3D" id="EntranceShape"]
+size = Vector3(5, 4, 4)
+
+[sub_resource type="BoxMesh" id="FoundationMesh"]
+size = Vector3(5.52, 0.25, 3.3)
+
+[sub_resource type="BoxMesh" id="WindowsMesh"]
+size = Vector3(5.33, 0.68, 3.17)
+
+[sub_resource type="BoxMesh" id="CorniceMesh"]
+size = Vector3(5.52, 0.17, 3.38)
+
+[sub_resource type="BoxMesh" id="CopperFlashingMesh"]
+size = Vector3(5.54, 0.045, 3.39)
+
+[sub_resource type="BoxMesh" id="EntranceMesh"]
+size = Vector3(1.53, 1.45, 0.1)
+
+[sub_resource type="BoxMesh" id="PortalLintelMesh"]
+size = Vector3(3.18, 0.5, 0.59)
+
+[sub_resource type="BoxMesh" id="EntranceLightMesh"]
+size = Vector3(2.98, 0.048, 0.052)
+
+[sub_resource type="BoxMesh" id="FrontStepMesh"]
+size = Vector3(2.62, 0.14, 1.14)
+
+[sub_resource type="BoxMesh" id="Pilaster0Mesh"]
+size = Vector3(0.13, 2.55, 0.16)
+
+[sub_resource type="BoxMesh" id="Vent0_0Mesh"]
+size = Vector3(0.72, 0.055, 0.086)
+
+[sub_resource type="CylinderMesh" id="DrumMesh"]
+top_radius = 1.72
+bottom_radius = 1.72
+height = 0.4
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="AzimuthRailMesh"]
+top_radius = 1.76
+bottom_radius = 1.76
+height = 0.09
+radial_segments = 32
+rings = 1
+
+[sub_resource type="SphereMesh" id="InteriorMesh"]
+radius = 1.53
+height = 1.53
+is_hemisphere = true
+radial_segments = 64
+rings = 24
+
+[sub_resource type="SphereMesh" id="ObservatoryDomeMesh"]
+radius = 1.7
+height = 1.7
+is_hemisphere = true
+radial_segments = 64
+rings = 24
+
+[sub_resource type="CylinderMesh" id="BarrelMesh"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 1.22
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CollarMesh"]
+top_radius = 0.255
+bottom_radius = 0.255
+height = 0.12
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="BaffleMesh"]
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.24
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="ObjectiveMesh"]
+top_radius = 0.235
+bottom_radius = 0.235
+height = 0.025
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="RelayBaseMesh"]
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.18
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="RelayMastMesh"]
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.96
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Receiver0Mesh"]
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.065
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Receiver1Mesh"]
+top_radius = 0.23299999999999998
+bottom_radius = 0.23299999999999998
+height = 0.065
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Receiver2Mesh"]
+top_radius = 0.176
+bottom_radius = 0.176
+height = 0.065
+radial_segments = 32
+rings = 1
+
+[node name="ResearchCenter" type="Node3D"]
+script = ExtResource("entry")
+building_index = 4
+grid_width = 20
+grid_height = 20
+mine_count = 60
+difficulty_name = "Research Center"
+hints_per_level = 0
+
+[node name="Pick" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pick"]
+position = Vector3(0, 1.46, 0)
+mesh = SubResource("MeshInstance3DMesh")
+material_override = SubResource("Ceramic")
+
+[node name="Shell" type="CollisionShape3D" parent="Pick"]
+position = Vector3(0, 1.46, 0)
+shape = SubResource("BuildingShape")
+
+[node name="EntranceArea" type="Area3D" parent="."]
+position = Vector3(0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="EntranceArea"]
+shape = SubResource("EntranceShape")
+
+[node name="NameLabel" type="Label3D" parent="."]
+
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("FoundationMesh")
+material_override = SubResource("Basalt")
+
+[node name="Windows" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.37, 0)
+mesh = SubResource("WindowsMesh")
+material_override = SubResource("Glass")
+
+[node name="Cornice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.84, 0)
+mesh = SubResource("CorniceMesh")
+material_override = SubResource("Slate")
+
+[node name="CopperFlashing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.92, 0)
+mesh = SubResource("CopperFlashingMesh")
+material_override = SubResource("Copper")
+
+[node name="Entrance" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.91, 1.59)
+mesh = SubResource("EntranceMesh")
+material_override = SubResource("Seal")
+
+[node name="PortalLintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.85, 1.75)
+mesh = SubResource("PortalLintelMesh")
+material_override = SubResource("Slate")
+
+[node name="EntranceLight" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.59, 2.04)
+mesh = SubResource("EntranceLightMesh")
+material_override = SubResource("Lamp")
+
+[node name="FrontStep" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 1.87)
+mesh = SubResource("FrontStepMesh")
+material_override = SubResource("Basalt")
+
+[node name="Pilaster0" type="MeshInstance3D" parent="."]
+position = Vector3(-2.43, 1.54, 1.59)
+mesh = SubResource("Pilaster0Mesh")
+material_override = SubResource("Ceramic")
+
+[node name="Pilaster1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.17, 1.54, 1.59)
+mesh = SubResource("Pilaster0Mesh")
+material_override = SubResource("Ceramic")
+
+[node name="Pilaster2" type="MeshInstance3D" parent="."]
+position = Vector3(1.17, 1.54, 1.59)
+mesh = SubResource("Pilaster0Mesh")
+material_override = SubResource("Ceramic")
+
+[node name="Pilaster3" type="MeshInstance3D" parent="."]
+position = Vector3(2.43, 1.54, 1.59)
+mesh = SubResource("Pilaster0Mesh")
+material_override = SubResource("Ceramic")
+
+[node name="Vent0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.86, 0.65, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.86, 0.8, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.86, 0.95, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent0_3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.86, 1.1, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent1_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.86, 0.65, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent1_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.86, 0.8, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent1_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.86, 0.95, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Vent1_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.86, 1.1, 1.59)
+mesh = SubResource("Vent0_0Mesh")
+material_override = SubResource("Slate")
+
+[node name="Drum" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 3.13, -0.06)
+mesh = SubResource("DrumMesh")
+material_override = SubResource("Ceramic")
+
+[node name="AzimuthRail" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 3.35, -0.06)
+mesh = SubResource("AzimuthRailMesh")
+material_override = SubResource("Copper")
+
+[node name="Interior" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 3.38, -0.06)
+mesh = SubResource("InteriorMesh")
+material_override = SubResource("Seal")
+
+[node name="ObservatoryDome" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 3.38, -0.06)
+mesh = SubResource("ObservatoryDomeMesh")
+material_override = SubResource("ShellFinish")
+
+[node name="Telescope" type="Node3D" parent="."]
+position = Vector3(-0.37, 4.21, 0.89)
+rotation = Vector3(0.81, 0, 0)
+
+[node name="Barrel" type="MeshInstance3D" parent="Telescope"]
+position = Vector3(0, 0.25, 0)
+mesh = SubResource("BarrelMesh")
+material_override = SubResource("Slate")
+
+[node name="Collar" type="MeshInstance3D" parent="Telescope"]
+position = Vector3(0, 0.73, 0)
+mesh = SubResource("CollarMesh")
+material_override = SubResource("Copper")
+
+[node name="Baffle" type="MeshInstance3D" parent="Telescope"]
+position = Vector3(0, 0.91, 0)
+mesh = SubResource("BaffleMesh")
+material_override = SubResource("Seal")
+
+[node name="Objective" type="MeshInstance3D" parent="Telescope"]
+position = Vector3(0, 1.035, 0)
+mesh = SubResource("ObjectiveMesh")
+material_override = SubResource("Port")
+
+[node name="RelayBase" type="MeshInstance3D" parent="."]
+position = Vector3(2, 3.03, -0.42)
+mesh = SubResource("RelayBaseMesh")
+material_override = SubResource("Slate")
+
+[node name="RelayMast" type="MeshInstance3D" parent="."]
+position = Vector3(2, 3.59, -0.42)
+mesh = SubResource("RelayMastMesh")
+material_override = SubResource("Copper")
+
+[node name="Receiver0" type="MeshInstance3D" parent="."]
+position = Vector3(2, 3.63, -0.42)
+mesh = SubResource("Receiver0Mesh")
+material_override = SubResource("Ceramic")
+
+[node name="Receiver1" type="MeshInstance3D" parent="."]
+position = Vector3(2, 3.77, -0.42)
+mesh = SubResource("Receiver1Mesh")
+material_override = SubResource("Ceramic")
+
+[node name="Receiver2" type="MeshInstance3D" parent="."]
+position = Vector3(2, 3.91, -0.42)
+mesh = SubResource("Receiver2Mesh")
+material_override = SubResource("Ceramic")

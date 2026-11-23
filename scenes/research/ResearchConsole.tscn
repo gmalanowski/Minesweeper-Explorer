@@ -1,0 +1,514 @@
+[gd_scene load_steps=42 format=3]
+
+[ext_resource type="Script" path="res://scenes/office/OfficeDesk.gd" id="fit"]
+[ext_resource type="Shader" path="res://scenes/research/console.gdshader" id="surface"]
+
+[sub_resource type="ShaderMaterial" id="Console"]
+resource_local_to_scene = true
+shader = ExtResource("surface")
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.1843, 0.2745, 0.3255, 1)
+
+[sub_resource type="StandardMaterial3D" id="Copper"]
+albedo_color = Color(0.7725, 0.5961, 0.4039, 1)
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.4549, 0.8392, 0.8549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ivory"]
+albedo_color = Color(0.851, 0.8431, 0.7333, 1)
+
+[sub_resource type="StandardMaterial3D" id="LCD"]
+albedo_color = Color(0.0824, 0.1882, 0.2431, 1)
+
+[sub_resource type="StandardMaterial3D" id="Trace"]
+albedo_color = Color(0.3216, 0.7137, 0.6667, 1)
+
+[sub_resource type="BoxMesh" id="DesktopMesh"]
+resource_local_to_scene = true
+size = Vector3(12, 0.16, 9)
+
+[sub_resource type="CylinderMesh" id="ChartRimMesh"]
+top_radius = 0.8
+bottom_radius = 0.8
+height = 0.083
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="SkyPlateMesh"]
+top_radius = 0.756
+bottom_radius = 0.756
+height = 0.035
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="Declination0Mesh"]
+inner_radius = 0.23199999999999998
+outer_radius = 0.248
+rings = 64
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="Declination1Mesh"]
+inner_radius = 0.442
+outer_radius = 0.458
+rings = 64
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="Declination2Mesh"]
+inner_radius = 0.652
+outer_radius = 0.668
+rings = 64
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="DialTick0Mesh"]
+size = Vector3(0.012, 0.012, 0.085)
+
+[sub_resource type="BoxMesh" id="DialTick1Mesh"]
+size = Vector3(0.012, 0.012, 0.05)
+
+[sub_resource type="CylinderMesh" id="Star0Mesh"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.018
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Star1Mesh"]
+top_radius = 0.033
+bottom_radius = 0.033
+height = 0.018
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="SightLine1Mesh"]
+size = Vector3(0.015, 0.013, 0.23409)
+
+[sub_resource type="BoxMesh" id="SightLine2Mesh"]
+size = Vector3(0.015, 0.013, 0.19925)
+
+[sub_resource type="BoxMesh" id="SightLine3Mesh"]
+size = Vector3(0.015, 0.013, 0.20248)
+
+[sub_resource type="BoxMesh" id="SightLine4Mesh"]
+size = Vector3(0.015, 0.013, 0.27785)
+
+[sub_resource type="BoxMesh" id="SightLine5Mesh"]
+size = Vector3(0.015, 0.013, 0.27659)
+
+[sub_resource type="BoxMesh" id="SightLine6Mesh"]
+size = Vector3(0.015, 0.013, 0.26)
+
+[sub_resource type="BoxMesh" id="SpectrometerCaseMesh"]
+size = Vector3(1.48, 0.2, 1.97)
+
+[sub_resource type="BoxMesh" id="CopperBezelMesh"]
+size = Vector3(1.25, 0.06, 1.03)
+
+[sub_resource type="BoxMesh" id="SpectrumScreenMesh"]
+size = Vector3(1.18, 0.024, 0.94)
+
+[sub_resource type="BoxMesh" id="Spectrum0Mesh"]
+size = Vector3(0.061, 0.014, 0.12)
+
+[sub_resource type="BoxMesh" id="Spectrum1Mesh"]
+size = Vector3(0.061, 0.014, 0.21)
+
+[sub_resource type="BoxMesh" id="Spectrum2Mesh"]
+size = Vector3(0.061, 0.014, 0.15)
+
+[sub_resource type="BoxMesh" id="Spectrum3Mesh"]
+size = Vector3(0.061, 0.014, 0.43)
+
+[sub_resource type="BoxMesh" id="Spectrum4Mesh"]
+size = Vector3(0.061, 0.014, 0.68)
+
+[sub_resource type="BoxMesh" id="Spectrum5Mesh"]
+size = Vector3(0.061, 0.014, 0.36)
+
+[sub_resource type="BoxMesh" id="Spectrum6Mesh"]
+size = Vector3(0.061, 0.014, 0.2)
+
+[sub_resource type="BoxMesh" id="Spectrum7Mesh"]
+size = Vector3(0.061, 0.014, 0.13)
+
+[sub_resource type="BoxMesh" id="Spectrum8Mesh"]
+size = Vector3(0.061, 0.014, 0.26)
+
+[sub_resource type="BoxMesh" id="Spectrum9Mesh"]
+size = Vector3(0.061, 0.014, 0.49)
+
+[sub_resource type="BoxMesh" id="Spectrum10Mesh"]
+size = Vector3(0.061, 0.014, 0.22)
+
+[sub_resource type="CylinderMesh" id="Dial0Mesh"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.065
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="Index0Mesh"]
+size = Vector3(0.022, 0.014, 0.076)
+
+[node name="ResearchConsole" type="Node3D"]
+script = ExtResource("fit")
+
+[node name="Desktop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("DesktopMesh")
+material_override = SubResource("Console")
+
+[node name="Drawing" type="Node3D" parent="."]
+
+
+[node name="ChartRim" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.045, -0.4)
+mesh = SubResource("ChartRimMesh")
+material_override = SubResource("Copper")
+
+[node name="SkyPlate" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.098, -0.4)
+mesh = SubResource("SkyPlateMesh")
+material_override = SubResource("LCD")
+
+[node name="Declination0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.123, -0.4)
+mesh = SubResource("Declination0Mesh")
+material_override = SubResource("Trace")
+
+[node name="Declination1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.123, -0.4)
+mesh = SubResource("Declination1Mesh")
+material_override = SubResource("Trace")
+
+[node name="Declination2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.123, -0.4)
+mesh = SubResource("Declination2Mesh")
+material_override = SubResource("Trace")
+
+[node name="DialTick0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.125, 0.307)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.18299, 0.125, 0.28291)
+rotation = Vector3(0, 0.2618, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.3535, 0.125, 0.21228)
+rotation = Vector3(0, 0.5236, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.49992, 0.125, 0.09992)
+rotation = Vector3(0, 0.7854, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.61228, 0.125, -0.0465)
+rotation = Vector3(0, 1.0472, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.68291, 0.125, -0.21701)
+rotation = Vector3(0, 1.309, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.707, 0.125, -0.4)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick7" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.68291, 0.125, -0.58299)
+rotation = Vector3(0, 1.8326, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick8" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.61228, 0.125, -0.7535)
+rotation = Vector3(0, 2.0944, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick9" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.49992, 0.125, -0.89992)
+rotation = Vector3(0, 2.35619, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick10" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.3535, 0.125, -1.01228)
+rotation = Vector3(0, 2.61799, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick11" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.18299, 0.125, -1.08291)
+rotation = Vector3(0, 2.87979, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick12" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.125, -1.107)
+rotation = Vector3(0, 3.14159, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick13" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.18299, 0.125, -1.08291)
+rotation = Vector3(0, 3.40339, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick14" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.3535, 0.125, -1.01228)
+rotation = Vector3(0, 3.66519, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick15" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.49992, 0.125, -0.89992)
+rotation = Vector3(0, 3.92699, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick16" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.61228, 0.125, -0.7535)
+rotation = Vector3(0, 4.18879, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick17" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.68291, 0.125, -0.58299)
+rotation = Vector3(0, 4.45059, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick18" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.707, 0.125, -0.4)
+rotation = Vector3(0, 4.71239, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick19" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.68291, 0.125, -0.21701)
+rotation = Vector3(0, 4.97419, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick20" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.61228, 0.125, -0.0465)
+rotation = Vector3(0, 5.23599, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick21" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.49992, 0.125, 0.09992)
+rotation = Vector3(0, 5.49779, 0)
+mesh = SubResource("DialTick0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick22" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.3535, 0.125, 0.21228)
+rotation = Vector3(0, 5.75959, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="DialTick23" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.18299, 0.125, 0.28291)
+rotation = Vector3(0, 6.02139, 0)
+mesh = SubResource("DialTick1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Star0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.53, 0.148, -0.3)
+mesh = SubResource("Star0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Star1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.31, 0.148, -0.22)
+mesh = SubResource("Star1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="SightLine1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.42, 0.134, -0.26)
+rotation = Vector3(0, 1.22203, 0)
+mesh = SubResource("SightLine1Mesh")
+material_override = SubResource("Copper")
+
+[node name="Star2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.12, 0.148, -0.28)
+mesh = SubResource("Star0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="SightLine2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.215, 0.134, -0.25)
+rotation = Vector3(0, 1.87668, 0)
+mesh = SubResource("SightLine2Mesh")
+material_override = SubResource("Copper")
+
+[node name="Star3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.07, 0.148, -0.21)
+mesh = SubResource("Star0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="SightLine3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.025, 0.134, -0.245)
+rotation = Vector3(0, 1.21781, 0)
+mesh = SubResource("SightLine3Mesh")
+material_override = SubResource("Copper")
+
+[node name="Star4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.21, 0.148, -0.45)
+mesh = SubResource("Star0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="SightLine4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.14, 0.134, -0.33)
+rotation = Vector3(0, 2.61352, 0)
+mesh = SubResource("SightLine4Mesh")
+material_override = SubResource("Copper")
+
+[node name="Star5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.48, 0.148, -0.51)
+mesh = SubResource("Star1Mesh")
+material_override = SubResource("Ivory")
+
+[node name="SightLine5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.345, 0.134, -0.48)
+rotation = Vector3(0, 1.78947, 0)
+mesh = SubResource("SightLine5Mesh")
+material_override = SubResource("Copper")
+
+[node name="Star6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.38, 0.148, -0.27)
+mesh = SubResource("Star0Mesh")
+material_override = SubResource("Ivory")
+
+[node name="SightLine6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.43, 0.134, -0.39)
+rotation = Vector3(0, -0.39479, 0)
+mesh = SubResource("SightLine6Mesh")
+material_override = SubResource("Copper")
+
+[node name="Instruments" type="Node3D" parent="."]
+
+
+[node name="SpectrometerCase" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.12, 0.19)
+mesh = SubResource("SpectrometerCaseMesh")
+material_override = SubResource("Enamel")
+
+[node name="CopperBezel" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.234, -0.1)
+mesh = SubResource("CopperBezelMesh")
+material_override = SubResource("Copper")
+
+[node name="SpectrumScreen" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.273, -0.1)
+mesh = SubResource("SpectrumScreenMesh")
+material_override = SubResource("LCD")
+
+[node name="Spectrum0" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.5, 0.294, 0.21)
+mesh = SubResource("Spectrum0Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum1" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.41, 0.294, 0.165)
+mesh = SubResource("Spectrum1Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum2" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.32, 0.294, 0.195)
+mesh = SubResource("Spectrum2Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum3" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.23, 0.294, 0.055)
+mesh = SubResource("Spectrum3Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum4" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.14, 0.294, -0.07)
+mesh = SubResource("Spectrum4Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum5" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.05, 0.294, 0.09)
+mesh = SubResource("Spectrum5Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum6" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.04, 0.294, 0.17)
+mesh = SubResource("Spectrum6Mesh")
+material_override = SubResource("Trace")
+
+[node name="Spectrum7" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.13, 0.294, 0.205)
+mesh = SubResource("Spectrum7Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Spectrum8" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.22, 0.294, 0.14)
+mesh = SubResource("Spectrum8Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Spectrum9" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.31, 0.294, 0.025)
+mesh = SubResource("Spectrum9Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Spectrum10" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.4, 0.294, 0.16)
+mesh = SubResource("Spectrum10Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Spectrum11" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.49, 0.294, 0.195)
+mesh = SubResource("Spectrum2Mesh")
+material_override = SubResource("Ivory")
+
+[node name="Dial0" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.39, 0.255, 0.82)
+mesh = SubResource("Dial0Mesh")
+material_override = SubResource("Copper")
+
+[node name="Index0" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.39, 0.293, 0.79)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Index0Mesh")
+material_override = SubResource("LCD")
+
+[node name="Dial1" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.255, 0.82)
+mesh = SubResource("Dial0Mesh")
+material_override = SubResource("Copper")
+
+[node name="Index1" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.293, 0.79)
+rotation = Vector3(0, 0.36, 0)
+mesh = SubResource("Index0Mesh")
+material_override = SubResource("LCD")
+
+[node name="Dial2" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.39, 0.255, 0.82)
+mesh = SubResource("Dial0Mesh")
+material_override = SubResource("Copper")
+
+[node name="Index2" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.39, 0.293, 0.79)
+rotation = Vector3(0, 0.72, 0)
+mesh = SubResource("Index0Mesh")
+material_override = SubResource("LCD")

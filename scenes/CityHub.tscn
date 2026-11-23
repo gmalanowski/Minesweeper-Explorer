@@ -1,7 +1,7 @@
-[gd_scene load_steps=16 format=3 uid="uid://cityhub_proto_v1"]
+[gd_scene load_steps=12 format=3 uid="uid://cityhub_proto_v1"]
 
 [ext_resource type="Script" path="res://scenes/CityHub.gd" id="1_ch"]
-[ext_resource type="Script" path="res://scenes/BuildingEntrance.gd" id="2_be"]
+[ext_resource type="PackedScene" path="res://scenes/research/ResearchCenter.tscn" id="research"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="3_pl"]
 [ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="4_pau"]
 [ext_resource type="PackedScene" path="res://scenes/office/OfficeBlock.tscn" id="5_office"]
@@ -16,21 +16,6 @@ size = Vector2(80, 80)
 
 [sub_resource type="BoxShape3D" id="BoxShape_floor"]
 size = Vector3(80, 0.2, 80)
-
-[sub_resource type="BoxMesh" id="BoxMesh_building"]
-size = Vector3(3, 4, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape_building"]
-size = Vector3(3, 4, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape_trigger"]
-size = Vector3(5, 4, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_roof"]
-size = Vector3(3.1, 0.14, 3.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_accent"]
-size = Vector3(2.9, 0.62, 0.14)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_prompt"]
 bg_color = Color(0.012, 0.014, 0.018, 0.84)
@@ -97,51 +82,8 @@ position = Vector3(-4, 0, -5)
 [node name="BuildingEast" parent="Buildings" instance=ExtResource("8_depot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5)
 
-[node name="BuildingResearchCenter" type="Node3D" parent="Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -5)
-script = ExtResource("2_be")
-building_index = 4
-grid_width = 20
-grid_height = 20
-mine_count = 60
-difficulty_name = "Research Center"
-hints_per_level = 0
-
-[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingResearchCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-collision_layer = 8
-collision_mask = 0
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingResearchCenter/Pick"]
-mesh = SubResource("BoxMesh_building")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingResearchCenter/Pick"]
-shape = SubResource("BoxShape_building")
-
-[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingResearchCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
-mesh = SubResource("BoxMesh_roof")
-
-[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingResearchCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
-mesh = SubResource("BoxMesh_accent")
-
-[node name="NameLabel" type="Label3D" parent="Buildings/BuildingResearchCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-text = "Research Center"
-pixel_size = 0.018
-billboard = 1
-outline_size = 8
-
-[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingResearchCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
-collision_layer = 0
-collision_mask = 1
-monitoring = true
-monitorable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingResearchCenter/EntranceArea"]
-shape = SubResource("BoxShape_trigger")
+[node name="BuildingResearchCenter" parent="Buildings" instance=ExtResource("research")]
+position = Vector3(12, 0, -5)
 
 [node name="Player" parent="." instance=ExtResource("3_pl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 15)

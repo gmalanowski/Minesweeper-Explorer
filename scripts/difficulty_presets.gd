@@ -2,17 +2,19 @@ extends RefCounted
 class_name DifficultyPresets
 ## Difficulty tiers (board size, mines, hints) aligned with the design document table.
 
-enum BoardTier { EASY, MEDIUM, HARD, EXPERT }
+enum BoardTier { EASY, MEDIUM, HARD, EXPERT, LESSON }
 
 
 static func tier_for_building_index(building_index: int) -> BoardTier:
-	## Hub buildings 0..3 map to Easy / Medium / Hard / Expert.
-	match clampi(building_index, 0, 3):
+	## Campaign order, from the guided lesson to the research center.
+	match clampi(building_index, 0, 4):
 		0:
-			return BoardTier.EASY
+			return BoardTier.LESSON
 		1:
-			return BoardTier.MEDIUM
+			return BoardTier.EASY
 		2:
+			return BoardTier.MEDIUM
+		3:
 			return BoardTier.HARD
 		_:
 			return BoardTier.EXPERT
@@ -20,8 +22,10 @@ static func tier_for_building_index(building_index: int) -> BoardTier:
 
 static func get_preset(t: BoardTier) -> Dictionary:
 	match t:
+		BoardTier.LESSON:
+			return {"id": "Tutorial", "w": 6, "h": 6, "mines": 4, "hints": 3}
 		BoardTier.EASY:
-			return {"id": "Easy", "w": 8, "h": 8, "mines": 10, "hints": 3}
+			return {"id": "Easy", "w": 9, "h": 9, "mines": 10, "hints": 3}
 		BoardTier.MEDIUM:
 			return {"id": "Medium", "w": 12, "h": 12, "mines": 20, "hints": 2}
 		BoardTier.HARD:
@@ -29,4 +33,4 @@ static func get_preset(t: BoardTier) -> Dictionary:
 		BoardTier.EXPERT:
 			return {"id": "Expert", "w": 20, "h": 20, "mines": 60, "hints": 0}
 		_:
-			return {"id": "Easy", "w": 8, "h": 8, "mines": 10, "hints": 3}
+			return {"id": "Easy", "w": 9, "h": 9, "mines": 10, "hints": 3}

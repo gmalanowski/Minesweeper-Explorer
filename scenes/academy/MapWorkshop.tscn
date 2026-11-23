@@ -1,0 +1,295 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://scenes/CivicEntrance.gd" id="entry"]
+[ext_resource type="Shader" path="res://scenes/office/office_glass.gdshader" id="glass"]
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.858824, 0.780392, 0.631373, 1)
+roughness = 0.55
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Brick"]
+albedo_color = Color(0.662745, 0.470588, 0.34902, 1)
+roughness = 0.55
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Roof"]
+albedo_color = Color(0.278431, 0.364706, 0.415686, 1)
+roughness = 0.55
+metallic = 0.17
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.670588, 0.501961, 0.313725, 1)
+roughness = 0.55
+metallic = 0.17
+
+[sub_resource type="StandardMaterial3D" id="Shadow"]
+albedo_color = Color(0.160784, 0.243137, 0.25098, 1)
+roughness = 0.55
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Face"]
+albedo_color = Color(0.945098, 0.866667, 0.666667, 1)
+roughness = 0.55
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+albedo_color = Color(0.878431, 0.741176, 0.490196, 1)
+roughness = 0.45
+metallic = 0
+resource_local_to_scene = true
+emission_enabled = true
+emission = Color(0.984314, 0.839216, 0.592157, 1)
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+resource_local_to_scene = true
+shader = ExtResource("glass")
+
+[sub_resource type="BoxMesh" id="Mesh_MeshInstance3D"]
+size = Vector3(3.9, 2.69, 3.1)
+
+[sub_resource type="BoxShape3D" id="ShellShape"]
+size = Vector3(3.9, 2.69, 3.1)
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+size = Vector3(3.9, 4, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_Foundation"]
+size = Vector3(4.08, 0.24, 3.25)
+
+[sub_resource type="BoxMesh" id="Mesh_Cornice"]
+size = Vector3(4.14, 0.17, 3.32)
+
+[sub_resource type="BoxMesh" id="Mesh_Windows"]
+size = Vector3(3.94, 0.73, 3.14)
+
+[sub_resource type="BoxMesh" id="Mesh_Pilaster0"]
+size = Vector3(0.18, 2.49, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_Architrave0"]
+size = Vector3(0.92, 1.15, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Casement0"]
+size = Vector3(0.78, 0.98, 0.11)
+
+[sub_resource type="BoxMesh" id="Mesh_Mullion0"]
+size = Vector3(0.045, 1, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Lintel0"]
+size = Vector3(0.94, 0.07, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_Portal0"]
+size = Vector3(0.14, 1.56, 0.29)
+
+[sub_resource type="BoxMesh" id="Mesh_Door0"]
+size = Vector3(0.67, 1.42, 0.07)
+
+[sub_resource type="BoxMesh" id="Mesh_Pull0"]
+size = Vector3(0.034, 0.2, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Threshold"]
+size = Vector3(1.9, 0.14, 0.64)
+
+[sub_resource type="BoxMesh" id="Mesh_Sign"]
+size = Vector3(2.75, 0.52, 0.64)
+
+[sub_resource type="BoxMesh" id="Mesh_EntryCap"]
+size = Vector3(2.82, 0.06, 0.68)
+
+[sub_resource type="BoxMesh" id="Mesh_EntranceLight"]
+size = Vector3(2.68, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof"]
+size = Vector3(4.19, 0.21, 3.35)
+
+[sub_resource type="BoxMesh" id="Mesh_Skylight0"]
+size = Vector3(0.9, 0.46, 2.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Clerestory0"]
+size = Vector3(1.11, 0.1, 2.22)
+
+[node name="MapWorkshop" type="Node3D"]
+script = ExtResource("entry")
+building_index = 1
+difficulty_name = "Map Workshop"
+grid_width = 9
+grid_height = 9
+mine_count = 10
+hints_per_level = 3
+
+[node name="Pick" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pick"]
+position = Vector3(0, 1.4, 0)
+mesh = SubResource("Mesh_MeshInstance3D")
+material_override = SubResource("Brick")
+
+[node name="Shell" type="CollisionShape3D" parent="Pick"]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("ShellShape")
+
+[node name="NameLabel" type="Label3D" parent="."]
+
+[node name="EntranceArea" type="Area3D" parent="."]
+position = Vector3(0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="Trigger" type="CollisionShape3D" parent="EntranceArea"]
+shape = SubResource("TriggerShape")
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_Foundation")
+material_override = SubResource("Stone")
+
+[node name="Cornice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.76, 0)
+mesh = SubResource("Mesh_Cornice")
+material_override = SubResource("Stone")
+
+[node name="Windows" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.27, 0)
+mesh = SubResource("Mesh_Windows")
+material_override = SubResource("Glass")
+
+[node name="Pilaster0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.83, 1.46, 1.56)
+mesh = SubResource("Mesh_Pilaster0")
+material_override = SubResource("Stone")
+
+[node name="Architrave0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.287, 0.99, 1.57)
+mesh = SubResource("Mesh_Architrave0")
+material_override = SubResource("Stone")
+
+[node name="Casement0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.287, 1, 1.61)
+mesh = SubResource("Mesh_Casement0")
+material_override = SubResource("Glass")
+
+[node name="Mullion0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.287, 1, 1.69)
+mesh = SubResource("Mesh_Mullion0")
+material_override = SubResource("Metal")
+
+[node name="Lintel0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.287, 0.49, 1.63)
+mesh = SubResource("Mesh_Lintel0")
+material_override = SubResource("Metal")
+
+[node name="Portal0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.76, 0.89, 1.63)
+mesh = SubResource("Mesh_Portal0")
+material_override = SubResource("Stone")
+
+[node name="Door0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.345, 0.86, 1.63)
+mesh = SubResource("Mesh_Door0")
+material_override = SubResource("Shadow")
+
+[node name="Pull0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09, 0.73, 1.69)
+mesh = SubResource("Mesh_Pull0")
+material_override = SubResource("Metal")
+
+[node name="Pilaster1" type="MeshInstance3D" parent="."]
+position = Vector3(1.83, 1.46, 1.56)
+mesh = SubResource("Mesh_Pilaster0")
+material_override = SubResource("Stone")
+
+[node name="Architrave1" type="MeshInstance3D" parent="."]
+position = Vector3(1.287, 0.99, 1.57)
+mesh = SubResource("Mesh_Architrave0")
+material_override = SubResource("Stone")
+
+[node name="Casement1" type="MeshInstance3D" parent="."]
+position = Vector3(1.287, 1, 1.61)
+mesh = SubResource("Mesh_Casement0")
+material_override = SubResource("Glass")
+
+[node name="Mullion1" type="MeshInstance3D" parent="."]
+position = Vector3(1.287, 1, 1.69)
+mesh = SubResource("Mesh_Mullion0")
+material_override = SubResource("Metal")
+
+[node name="Lintel1" type="MeshInstance3D" parent="."]
+position = Vector3(1.287, 0.49, 1.63)
+mesh = SubResource("Mesh_Lintel0")
+material_override = SubResource("Metal")
+
+[node name="Portal1" type="MeshInstance3D" parent="."]
+position = Vector3(0.76, 0.89, 1.63)
+mesh = SubResource("Mesh_Portal0")
+material_override = SubResource("Stone")
+
+[node name="Door1" type="MeshInstance3D" parent="."]
+position = Vector3(0.345, 0.86, 1.63)
+mesh = SubResource("Mesh_Door0")
+material_override = SubResource("Shadow")
+
+[node name="Pull1" type="MeshInstance3D" parent="."]
+position = Vector3(0.09, 0.73, 1.69)
+mesh = SubResource("Mesh_Pull0")
+material_override = SubResource("Metal")
+
+[node name="Threshold" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, 1.7)
+mesh = SubResource("Mesh_Threshold")
+material_override = SubResource("Stone")
+
+[node name="Sign" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.85, 1.72)
+mesh = SubResource("Mesh_Sign")
+material_override = SubResource("Shadow")
+
+[node name="EntryCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.13, 1.72)
+mesh = SubResource("Mesh_EntryCap")
+material_override = SubResource("Metal")
+
+[node name="EntranceLight" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.59, 2.04)
+mesh = SubResource("Mesh_EntranceLight")
+material_override = SubResource("Light")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.91, 0)
+mesh = SubResource("Mesh_Roof")
+material_override = SubResource("Roof")
+
+[node name="Skylight0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.19, 3.12, -0.12)
+mesh = SubResource("Mesh_Skylight0")
+material_override = SubResource("Glass")
+
+[node name="Clerestory0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.19, 3.36, -0.12)
+rotation = Vector3(0, 0, 0.18)
+mesh = SubResource("Mesh_Clerestory0")
+material_override = SubResource("Roof")
+
+[node name="Skylight1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.12, -0.12)
+mesh = SubResource("Mesh_Skylight0")
+material_override = SubResource("Glass")
+
+[node name="Clerestory1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.36, -0.12)
+rotation = Vector3(0, 0, 0.18)
+mesh = SubResource("Mesh_Clerestory0")
+material_override = SubResource("Roof")
+
+[node name="Skylight2" type="MeshInstance3D" parent="."]
+position = Vector3(1.19, 3.12, -0.12)
+mesh = SubResource("Mesh_Skylight0")
+material_override = SubResource("Glass")
+
+[node name="Clerestory2" type="MeshInstance3D" parent="."]
+position = Vector3(1.19, 3.36, -0.12)
+rotation = Vector3(0, 0, 0.18)
+mesh = SubResource("Mesh_Clerestory0")
+material_override = SubResource("Roof")

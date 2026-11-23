@@ -1,6 +1,6 @@
 [gd_scene load_steps=59 format=3]
 
-[ext_resource type="Script" path="res://scenes/office/OfficeEntrance.gd" id="1_office"]
+[ext_resource type="Script" path="res://scenes/CivicEntrance.gd" id="1_office"]
 [ext_resource type="Shader" path="res://scenes/office/office_glass.gdshader" id="2_windows"]
 
 [sub_resource type="StandardMaterial3D" id="Limestone"]
@@ -226,7 +226,7 @@ size = Vector3(0.046, 0.31, 0.025)
 
 [node name="OfficeBlock" type="Node3D"]
 script = ExtResource("1_office")
-building_index = 1
+building_index = 2
 grid_width = 12
 grid_height = 12
 mine_count = 20

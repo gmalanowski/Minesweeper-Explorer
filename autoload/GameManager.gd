@@ -32,7 +32,7 @@ signal run_time_changed(new_seconds: float)
 signal unlock_changed(highest_unlocked_building: int)
 
 const STARTING_LIVES: int = 3
-const BUILDING_COUNT: int = 4
+const BUILDING_COUNT: int = 5
 
 ## Autoload name used in code: GameManager.score, GameManager.lives, etc.
 var score: int = 0
@@ -353,8 +353,10 @@ func building_name_for_index(building_index: int) -> String:
 		0:
 			return "Tutorial Hall"
 		1:
-			return "Office Block"
+			return "Map Workshop"
 		2:
+			return "Office Block"
+		3:
 			return "Warehouse"
 		_:
 			return "Research Center"

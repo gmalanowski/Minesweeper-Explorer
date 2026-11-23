@@ -1,10 +1,19 @@
-[gd_scene load_steps=12 format=3 uid="uid://boardscene_01"]
+[gd_scene load_steps=15 format=3 uid="uid://boardscene_01"]
 
 [ext_resource type="Script" path="res://scenes/BoardScene.gd" id="1_bs"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_pl"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="4_pau"]
 [ext_resource type="Script" path="res://scripts/board_overlay_fit.gd" id="5_ofit"]
+
+[ext_resource type="Shader" path="res://scenes/academy/lesson_target.gdshader" id="6_target"]
+
+[sub_resource type="ShaderMaterial" id="Material_target"]
+shader = ExtResource("6_target")
+
+[sub_resource type="PlaneMesh" id="Mesh_target"]
+material = SubResource("Material_target")
+size = Vector2(0.36, 0.36)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(48, 0.2, 48)
@@ -96,6 +105,18 @@ shape = SubResource("BoxShape_floor")
 visible = false
 cast_shadow = 0
 mesh = SubResource("Mesh_tutorial_ring")
+
+[node name="TutorialTargets" type="Node3D" parent="."]
+
+[node name="First" type="MeshInstance3D" parent="TutorialTargets"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_target")
+
+[node name="Second" type="MeshInstance3D" parent="TutorialTargets"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_target")
 
 [node name="Player" parent="." instance=ExtResource("2_pl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 10)

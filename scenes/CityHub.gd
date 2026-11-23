@@ -1,5 +1,5 @@
 extends Node3D
-## City plaza, four building entrances, interaction prompts and pause handling.
+## City plaza, five building entrances, interaction prompts and pause handling.
 
 @onready var buildings_root: Node3D = $Buildings
 @onready var prompt_panel: PanelContainer = $CanvasLayerHints/CenterBottom/PromptPanel

@@ -196,11 +196,11 @@ func _ensure_visual_identity() -> void:
 		0:
 			_add_identity_box("IdentityDecorClockBase", Vector3(0.9, 0.9, 0.08), Vector3(0, 3.28, 1.72))
 			_add_identity_box("IdentityDecorClockHands", Vector3(0.12, 0.58, 0.1), Vector3(0, 3.28, 1.78))
-		2:
+		3:
 			_add_identity_box("IdentityDecorCrateL", Vector3(0.7, 0.7, 0.7), Vector3(-1.45, 0.38, 1.86))
 			_add_identity_box("IdentityDecorCrateR", Vector3(0.62, 0.62, 0.62), Vector3(1.45, 0.34, 1.86))
 			_add_identity_box("IdentityDecorBayDoor", Vector3(1.9, 1.7, 0.1), Vector3(0, 1.16, 1.78))
-		3:
+		4:
 			_add_identity_box("IdentityDecorDome", Vector3(2.25, 0.6, 2.25), Vector3(0, 4.56, 0))
 			_add_identity_box("IdentityDecorColumnL", Vector3(0.22, 2.0, 0.22), Vector3(-1.24, 1.32, 1.8))
 			_add_identity_box("IdentityDecorColumnR", Vector3(0.22, 2.0, 0.22), Vector3(1.24, 1.32, 1.8))

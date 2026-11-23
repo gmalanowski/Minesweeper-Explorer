@@ -1,10 +1,13 @@
-[gd_scene load_steps=13 format=3 uid="uid://cityhub_proto_v1"]
+[gd_scene load_steps=15 format=3 uid="uid://cityhub_proto_v1"]
 
 [ext_resource type="Script" path="res://scenes/CityHub.gd" id="1_ch"]
 [ext_resource type="Script" path="res://scenes/BuildingEntrance.gd" id="2_be"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="3_pl"]
 [ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="4_pau"]
 [ext_resource type="PackedScene" path="res://scenes/office/OfficeBlock.tscn" id="5_office"]
+
+[ext_resource type="PackedScene" path="res://scenes/academy/TutorialHall.tscn" id="6_hall"]
+[ext_resource type="PackedScene" path="res://scenes/academy/MapWorkshop.tscn" id="7_shop"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
 size = Vector2(80, 80)
@@ -80,51 +83,11 @@ shape = SubResource("BoxShape_floor")
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="BuildingNorth" type="Node3D" parent="Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -5)
-script = ExtResource("2_be")
-building_index = 0
-grid_width = 8
-grid_height = 8
-mine_count = 10
-difficulty_name = "Tutorial Hall"
-hints_per_level = 3
+[node name="BuildingNorth" parent="Buildings" instance=ExtResource("6_hall")]
+position = Vector3(-17, 0, -5)
 
-[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-collision_layer = 8
-collision_mask = 0
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingNorth/Pick"]
-mesh = SubResource("BoxMesh_building")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingNorth/Pick"]
-shape = SubResource("BoxShape_building")
-
-[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
-mesh = SubResource("BoxMesh_roof")
-
-[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
-mesh = SubResource("BoxMesh_accent")
-
-[node name="NameLabel" type="Label3D" parent="Buildings/BuildingNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-text = "Tutorial Hall"
-pixel_size = 0.018
-billboard = 1
-outline_size = 8
-
-[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
-collision_layer = 0
-collision_mask = 1
-monitoring = true
-monitorable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingNorth/EntranceArea"]
-shape = SubResource("BoxShape_trigger")
+[node name="MapWorkshop" parent="Buildings" instance=ExtResource("7_shop")]
+position = Vector3(-10.5, 0, -5)
 
 [node name="BuildingCenter" parent="Buildings" instance=ExtResource("5_office")]
 position = Vector3(-4, 0, -5)
@@ -132,7 +95,7 @@ position = Vector3(-4, 0, -5)
 [node name="BuildingEast" type="Node3D" parent="Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5)
 script = ExtResource("2_be")
-building_index = 2
+building_index = 3
 grid_width = 16
 grid_height = 16
 mine_count = 40
@@ -178,7 +141,7 @@ shape = SubResource("BoxShape_trigger")
 [node name="BuildingResearchCenter" type="Node3D" parent="Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -5)
 script = ExtResource("2_be")
-building_index = 3
+building_index = 4
 grid_width = 20
 grid_height = 20
 mine_count = 60

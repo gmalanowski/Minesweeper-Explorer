@@ -142,24 +142,28 @@ static func building_roof() -> StandardMaterial3D:
 
 
 static func accent_for_building_index(building_index: int) -> Color:
-	match clampi(building_index, 0, 3):
+	match clampi(building_index, 0, 4):
 		0:
 			return Color(0.22, 0.82, 0.42)
 		1:
-			return Color(1, 0.58, 0.1)
+			return Color(0.19, 0.67, 0.68)
 		2:
+			return Color(1, 0.58, 0.1)
+		3:
 			return Color(0.98, 0.28, 0.28)
 		_:
 			return Color(0.62, 0.32, 1)
 
 
 static func hub_difficulty_short(building_index: int) -> String:
-	match clampi(building_index, 0, 3):
+	match clampi(building_index, 0, 4):
 		0:
-			return "Easy"
+			return "Tutorial"
 		1:
-			return "Medium"
+			return "Easy"
 		2:
+			return "Medium"
+		3:
 			return "Hard"
 		_:
 			return "Expert"
@@ -643,12 +647,14 @@ static func _apply_board_room_sky(env: Environment, building_index: int = 0) -> 
 
 ## Multiplies facade albedo tint so hub buildings read differently at a glance.
 static func building_facade_albedo_tint(building_index: int) -> Color:
-	match clampi(building_index, 0, 3):
+	match clampi(building_index, 0, 4):
 		0:
 			return Color(0.9, 0.98, 0.93)
 		1:
-			return Color(1.0, 0.96, 0.9)
+			return Color(0.84, 0.94, 0.94)
 		2:
+			return Color(1.0, 0.96, 0.9)
+		3:
 			return Color(1.0, 0.92, 0.92)
 		_:
 			return Color(0.93, 0.9, 1.0)

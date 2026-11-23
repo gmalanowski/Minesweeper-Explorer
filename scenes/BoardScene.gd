@@ -41,6 +41,8 @@ var _board_camera_pitch := HOME_PITCH
 var _board_camera_zoom := 1.0
 var _lesson_center := BOARD_CENTER
 var _lesson_focus := 0.0
+var _guide_motion: Tween
+@onready var _targets: Node3D = $TutorialTargets
 
 @onready var board_root: Node3D = $BoardRoot
 @onready var _tutorial_ring: MeshInstance3D = $TutorialRing
@@ -91,7 +93,7 @@ func _ready() -> void:
 	_board.many_safe_tiles_revealed.connect(_on_many_safe_tiles_revealed)
 	_apply_board_visual_baseline()
 	_spawn_board_shell()
-	if _building_index == 1:
+	if _building_index == 2:
 		var desk := OFFICE_DESK.instantiate() as OfficeDesk
 		_board_frame.add_child(desk)
 		desk.fit_to_grid(Vector2(_w, _h) * CELL_SIZE, PEDESTAL_TOP_Y)
@@ -116,38 +118,61 @@ func _ready() -> void:
 
 func _show_tutorial_step(step: TutorialBoard.Step, retry: bool) -> void:
 	var clue := TutorialBoard.CORNER
+	var targets: Array[Vector2i] = []
 	var instruction: String
 	match step:
 		TutorialBoard.Step.REVEAL_CORNER:
-			instruction = "1/3   Open a tile\nLeft-click the covered corner inside the gold ring."
+			instruction = "1/3   Left-click the gold corner to reveal it.\nThis first tile is safe. Its number will tell you how many nearby tiles contain mines."
 			if retry:
-				instruction = "1/3   Open a tile\nUse the left mouse button on the ringed corner tile."
+				instruction = "1/3   Use the left mouse button on the tile inside the gold ring.\nThe two pale tiles beside it are already open."
 		TutorialBoard.Step.FLAG_MINE:
-			instruction = "2/3   Read the 1\nOne neighbor is a mine. Right-click the only covered tile touching the ringed 1."
+			targets.append(TutorialBoard.MINE)
+			instruction = "2/3   The gold 1 touches exactly one mine. Two of its three neighbors are open.\nRight-click the bracketed diagonal tile to mark the only possible mine."
 			if retry:
-				instruction = "2/3   Read the 1\nDiagonals count too. Right-click the covered neighbor of the ringed 1."
+				instruction = "2/3   Right-click the covered tile marked by turquoise corners.\nDiagonals count. Placing a flag marks a suspected mine without opening it."
 		TutorialBoard.Step.FIND_SAFE:
 			clue = TutorialBoard.EDGE_CLUE
-			instruction = "3/3   Use the flag\nThe ringed 1 already touches a flag. Left-click either of its other covered neighbors."
+			targets.assign(TutorialBoard.SAFE_CHOICES)
+			instruction = "3/3   The next gold 1 already touches the flagged mine.\nIts other neighbors are safe. Left-click either tile marked by turquoise corners."
 			if retry:
-				instruction = "3/3   Use the flag\nThe flag accounts for this 1. Left-click a covered neighbor without a flag."
+				instruction = "3/3   Leave the flag in place. It accounts for the mine beside this 1.\nUse the left mouse button to open either bracketed tile."
 		TutorialBoard.Step.FREE_PLAY:
 			GameManager.tutorial_completed = true
+			if _guide_motion:
+				_guide_motion.kill()
 			_tutorial_ring.hide()
+			_targets.hide()
+			if not _board.is_playing():
+				return
 			# The board moves under the pointer as the lesson zooms out.
 			_ui_state = LevelUiState.BLOCKED
 			var pan := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			_board_camera_zoom = 1.0
 			pan.tween_method(_set_lesson_focus, _lesson_focus, 0.0, 0.45)
-			hud.set_tutorial_prompt("Lesson complete! Reveal the remaining safe tiles to clear Tutorial Hall.")
+			hud.set_tutorial_prompt("Lesson complete! Reveal every remaining safe tile to open the Map Workshop.")
 			await pan.finished
 			_ui_state = LevelUiState.PLAYING
 			await get_tree().create_timer(3.0, false).timeout
 			hud.set_tutorial_prompt("")
 			return
 	var tile := _cells[clue.x][clue.y] as Tile
-	_tutorial_ring.global_position = tile.global_position + Vector3.UP * 0.055
+	var destination := tile.global_position + Vector3.UP * 0.055
+	if _guide_motion:
+		_guide_motion.kill()
+	_guide_motion = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not _tutorial_ring.visible:
+		_tutorial_ring.global_position = destination
 	_tutorial_ring.show()
+	_guide_motion.tween_property(_tutorial_ring, "global_position", destination, 0.24)
+	_guide_motion.tween_property(_tutorial_ring, "scale", Vector3.ONE, 0.32).from(Vector3.ONE * 1.18)
+	for i in _targets.get_child_count():
+		var marker := _targets.get_child(i) as MeshInstance3D
+		marker.visible = i < targets.size()
+		if marker.visible:
+			var pos := targets[i]
+			var target_tile := _cells[pos.x][pos.y] as Tile
+			marker.global_position = target_tile.global_position + Vector3.UP * 0.047
+			_guide_motion.tween_property(marker, "scale", Vector3.ONE, 0.36).from(Vector3.ONE * 0.68)
 	hud.set_tutorial_prompt(instruction)
 
 

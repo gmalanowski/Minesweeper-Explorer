@@ -83,6 +83,7 @@ func _ready() -> void:
 		_board = BoardManager.new()
 	_board.setup(_w, _h, _mine_total, _rng)
 	_board.cell_changed.connect(_on_board_cell_changed)
+	_board.flag_limit_reached.connect(hud.show_flag_limit)
 	_board.board_refresh_requested.connect(_refresh_all_cells_visual)
 	_board.level_solved.connect(_on_board_level_solved)
 	_board.mine_detonated.connect(_on_mine_detonated)

@@ -4,6 +4,7 @@ extends Control
 signal play_area_changed
 
 const GUTTER := 14.0
+const FLAG_LIMIT_MESSAGE := "All flags are in use. Right-click a flag to pick it up."
 
 var _tutorial_text := ""
 var _interaction_text := ""
@@ -59,6 +60,12 @@ func set_board_time(sec: float) -> void:
 
 func set_flags_display(remaining: int) -> void:
 	%LblFlags.text = str(maxi(0, remaining))
+	if remaining > 0 and _message_text == FLAG_LIMIT_MESSAGE:
+		hide_message()
+
+
+func show_flag_limit() -> void:
+	show_message(FLAG_LIMIT_MESSAGE, 2.6)
 
 
 func set_hints(h: int) -> void:

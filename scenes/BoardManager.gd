@@ -7,6 +7,7 @@ const SCORE_FLAG_MINE: int = 10
 const SCORE_LEVEL_COMPLETE: int = 50
 
 signal cell_changed(x: int, y: int)
+signal flag_limit_reached()
 signal board_refresh_requested()
 signal level_solved()
 ## Fired on a losing mine reveal so the board scene can play a short VFX before results.
@@ -96,7 +97,7 @@ func reveal_cell(x: int, y: int) -> void:
 		board_refresh_requested.emit()
 
 
-## Right click: toggle flag on hidden cells only.
+## Each mine provides one reusable flag for the board.
 func toggle_flag(x: int, y: int) -> void:
 	if not _playing:
 		return
@@ -105,10 +106,14 @@ func toggle_flag(x: int, y: int) -> void:
 	var c: Dictionary = _grid[x][y]
 	if c["revealed"]:
 		return
+	if not c["flagged"] and _flags_placed >= _mine_total:
+		flag_limit_reached.emit()
+		return
 	c["flagged"] = not c["flagged"]
 	if c["flagged"]:
 		_flags_placed += 1
-		if c["mine"]:
+		if c["mine"] and not c["flag_rewarded"]:
+			c["flag_rewarded"] = true
 			GameManager.add_score(SCORE_FLAG_MINE)
 	else:
 		_flags_placed = maxi(0, _flags_placed - 1)
@@ -147,7 +152,7 @@ func _build_empty_grid() -> void:
 	for x in range(width):
 		var col: Array = []
 		for y in range(height):
-			col.append({"mine": false, "revealed": false, "flagged": false, "adj": 0})
+			col.append({"mine": false, "revealed": false, "flagged": false, "flag_rewarded": false, "adj": 0})
 		_grid.append(col)
 
 

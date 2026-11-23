@@ -208,6 +208,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "H  Hint"
 
+[node name="ScannerKey" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.94, 0.87, 1)
+theme_override_font_sizes/font_size = 16
+text = "G  Scan (1)"
+
 [node name="EscKey" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16

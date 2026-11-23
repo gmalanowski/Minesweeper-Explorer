@@ -41,6 +41,8 @@ var _board_camera_pitch := HOME_PITCH
 var _board_camera_zoom := 1.0
 var _lesson_center := BOARD_CENTER
 var _lesson_focus := 0.0
+var _scan_cell := Vector2i(-1, -1)
+@onready var _scan_marker: MeshInstance3D = $ScanMarker
 var _guide_motion: Tween
 @onready var _targets: Node3D = $TutorialTargets
 
@@ -190,6 +192,7 @@ func _on_game_manager_state_changed(state: GameManager.GameState) -> void:
 func _bind_hud() -> void:
 	hud.bind_level(self, Vector2i(_w, _h), _mine_total)
 	hud.set_hints(_hints_left)
+	hud.set_scanner(_building_index == 3, GameManager.warehouse_scan_available)
 
 
 func _bind_overlay_buttons() -> void:
@@ -233,6 +236,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"board_fit"):
 		_reset_board_view()
+		_mark_input_handled()
+	elif event.is_action_pressed(&"warehouse_scan") and _building_index == 3:
+		_scan_warehouse()
 		_mark_input_handled()
 	elif event.is_action_pressed(&"hint_request"):
 		_try_use_hint()
@@ -353,6 +359,9 @@ func _mark_input_handled() -> void:
 
 
 func _on_board_cell_changed(x: int, y: int) -> void:
+	if _scan_cell == Vector2i(x, y) and _board.get_cell(x, y).revealed:
+		_scan_marker.hide()
+		_scan_cell = Vector2i(-1, -1)
 	_refresh_cell_visual(x, y)
 
 
@@ -616,6 +625,8 @@ func _on_mine_continue_pressed() -> void:
 	if is_instance_valid(_mine_panel):
 		_mine_panel.visible = false
 	GameManager.reset_level_timer()
+	_scan_marker.hide()
+	_scan_cell = Vector2i(-1, -1)
 	_board.reset_for_new_board_same_size()
 	_refresh_all_cells_visual()
 	_ui_state = LevelUiState.PLAYING
@@ -664,7 +675,7 @@ func _on_board_level_solved() -> void:
 		GameManager.game_over("All buildings cleared.", true)
 	else:
 		if is_instance_valid(hud) and hud.has_method(&"show_message"):
-			hud.show_message("Building cleared. Opening summary…", 2.45)
+			hud.show_message("Office cleared. Warehouse scanner unlocked!" if _building_index == 2 and GameManager.warehouse_scan_available else "Building cleared. Opening summary…", 2.45)
 		if is_instance_valid(PrototypeAudio):
 			PrototypeAudio.play_level_cleared()
 		await get_tree().create_timer(2.35, true).timeout
@@ -697,6 +708,26 @@ func _spawn_board_shell() -> void:
 				t.flag_requested.connect(_on_tile_flag_requested)
 			ncol.append(inst)
 		_cells.append(ncol)
+
+
+func _scan_warehouse() -> void:
+	if not GameManager.warehouse_scan_available:
+		hud.show_message("No scan charges left.", 2.0)
+		return
+	if not _board.mines_are_planted():
+		hud.show_message("Reveal your first tile before scanning.", 2.0)
+		return
+	var cell := _board.random_hidden_safe_cell()
+	if cell.x < 0:
+		hud.show_message("No covered, unflagged safe tile to scan.", 2.0)
+		return
+	_scan_cell = cell
+	var tile := _cells[cell.x][cell.y] as Tile
+	_scan_marker.global_position = tile.global_position + Vector3.UP * 0.047
+	_scan_marker.show()
+	GameManager.warehouse_scan_available = false
+	hud.set_scanner(true, false)
+	hud.show_message("Scan complete. Left-click the bracketed safe tile.", 3.0)
 
 
 func _try_use_hint() -> void:

@@ -123,8 +123,16 @@ func toggle_flag(x: int, y: int) -> void:
 
 ## Hint / helper: reveal one hidden safe cell (must be after mines are placed).
 func reveal_random_safe_unrevealed() -> bool:
-	if not _playing or _first_click:
+	var pick := random_hidden_safe_cell()
+	if pick.x < 0:
 		return false
+	reveal_cell(pick.x, pick.y)
+	return true
+
+
+func random_hidden_safe_cell() -> Vector2i:
+	if not _playing or _first_click:
+		return Vector2i(-1, -1)
 	var candidates: Array[Vector2i] = []
 	for x in range(width):
 		for y in range(height):
@@ -132,10 +140,8 @@ func reveal_random_safe_unrevealed() -> bool:
 			if not c["mine"] and not c["revealed"] and not c["flagged"]:
 				candidates.append(Vector2i(x, y))
 	if candidates.is_empty():
-		return false
-	var pick: Vector2i = candidates[_rng.randi_range(0, candidates.size() - 1)]
-	reveal_cell(pick.x, pick.y)
-	return true
+		return Vector2i(-1, -1)
+	return candidates[_rng.randi_range(0, candidates.size() - 1)]
 
 
 func reset_for_new_board_same_size() -> void:

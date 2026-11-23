@@ -68,6 +68,12 @@ func show_flag_limit() -> void:
 	show_message(FLAG_LIMIT_MESSAGE, 2.6)
 
 
+func set_scanner(enabled: bool, charged: bool) -> void:
+	var label: Label = _controls.get_node("ScannerKey")
+	label.visible = enabled
+	label.text = "G  Scan (%d)" % int(charged)
+
+
 func set_hints(h: int) -> void:
 	%LblHints.text = str(h)
 

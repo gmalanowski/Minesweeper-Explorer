@@ -54,6 +54,7 @@ var pending_building_index: int = 0
 var pending_custom_level: Dictionary = {}
 ## Bit i = 1 once building i has been cleared at least once this run.
 var buildings_cleared_mask: int = 0
+var warehouse_scan_available := false
 var tutorial_completed: bool = false
 ## Highest building index the player may enter (0 .. BUILDING_COUNT-1).
 var highest_unlocked_building_index: int = 0
@@ -105,6 +106,7 @@ func reset_game() -> void:
 	run_elapsed_sec = 0.0
 	pending_building_index = 0
 	pending_custom_level.clear()
+	warehouse_scan_available = false
 	buildings_cleared_mask = 0
 	tutorial_completed = false
 	highest_unlocked_building_index = 0
@@ -129,6 +131,7 @@ func reset_game() -> void:
 func reset_game_with_unlock_up_to(max_building_index: int) -> void:
 	reset_game()
 	highest_unlocked_building_index = clampi(max_building_index, 0, BUILDING_COUNT - 1)
+	warehouse_scan_available = highest_unlocked_building_index >= 3
 	unlock_changed.emit(highest_unlocked_building_index)
 
 
@@ -324,6 +327,8 @@ func level_complete() -> void:
 # ---------------------------------------------------------------------------
 
 func notify_building_cleared(building_index: int) -> void:
+	if building_index == 2 and (buildings_cleared_mask & (1 << building_index)) == 0:
+		warehouse_scan_available = true
 	buildings_cleared_mask |= (1 << building_index)
 	if building_index == highest_unlocked_building_index and highest_unlocked_building_index < BUILDING_COUNT - 1:
 		highest_unlocked_building_index += 1

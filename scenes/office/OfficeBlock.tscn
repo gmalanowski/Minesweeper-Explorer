@@ -1,0 +1,542 @@
+[gd_scene load_steps=59 format=3]
+
+[ext_resource type="Script" path="res://scenes/office/OfficeEntrance.gd" id="1_office"]
+[ext_resource type="Shader" path="res://scenes/office/office_glass.gdshader" id="2_windows"]
+
+[sub_resource type="StandardMaterial3D" id="Limestone"]
+albedo_color = Color(0.72549, 0.682353, 0.580392, 1)
+roughness = 0.84
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.823529, 0.72549, 0.545098, 1)
+roughness = 0.65
+metallic = 0.08
+
+[sub_resource type="StandardMaterial3D" id="Bronze"]
+albedo_color = Color(0.607843, 0.458824, 0.266667, 1)
+roughness = 0.41
+metallic = 0.46
+
+[sub_resource type="StandardMaterial3D" id="Patina"]
+albedo_color = Color(0.207843, 0.278431, 0.27451, 1)
+roughness = 0.56
+metallic = 0.23
+
+[sub_resource type="StandardMaterial3D" id="LobbyGlass"]
+albedo_color = Color(0.156863, 0.266667, 0.294118, 1)
+roughness = 0.3
+metallic = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Fascia"]
+albedo_color = Color(0.137255, 0.239216, 0.243137, 1)
+roughness = 0.54
+metallic = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Recess"]
+albedo_color = Color(0.188235, 0.215686, 0.207843, 1)
+roughness = 0.78
+metallic = 0.07
+
+[sub_resource type="StandardMaterial3D" id="Signal"]
+albedo_color = Color(0.886275, 0.733333, 0.454902, 1)
+roughness = 0.38
+metallic = 0.18
+resource_local_to_scene = true
+emission_enabled = true
+emission = Color(0.894118, 0.733333, 0.45098, 1)
+emission_energy_multiplier = 0.60
+
+[sub_resource type="ShaderMaterial" id="Glazing"]
+resource_local_to_scene = true
+shader = ExtResource("2_windows")
+
+[sub_resource type="BoxShape3D" id="Shape_lobby"]
+size = Vector3(3.48, 1.62, 3.12)
+
+[sub_resource type="BoxShape3D" id="Shape_tower"]
+size = Vector3(3.1, 3.22, 2.69)
+
+[sub_resource type="BoxShape3D" id="Shape_entry"]
+size = Vector3(5, 4, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_MeshInstance3D"]
+size = Vector3(3.48, 1.62, 3.12)
+
+[sub_resource type="StandardMaterial3D" id="PlanterStone"]
+albedo_color = Color(0.384314, 0.423529, 0.388235, 1)
+roughness = 0.82
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Soil"]
+albedo_color = Color(0.27451, 0.235294, 0.180392, 1)
+roughness = 0.95
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Evergreen"]
+albedo_color = Color(0.219608, 0.388235, 0.341176, 1)
+roughness = 0.89
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="NewLeaves"]
+albedo_color = Color(0.313725, 0.494118, 0.396078, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="BoxMesh" id="Mesh_EntryPaving"]
+size = Vector3(3.95, 0.025, 1.22)
+
+[sub_resource type="BoxMesh" id="Mesh_PavingInlay"]
+size = Vector3(3.72, 0.006, 0.024)
+
+[sub_resource type="CylinderMesh" id="Mesh_Planter0"]
+top_radius = 0.24
+bottom_radius = 0.215
+height = 0.26
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_PlanterLip0"]
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.036
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_Soil0"]
+top_radius = 0.219
+bottom_radius = 0.219
+height = 0.016
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_Topiary0"]
+top_radius = 0.12
+bottom_radius = 0.18
+height = 0.35
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_LeafTips0"]
+top_radius = 0.035
+bottom_radius = 0.14
+height = 0.22
+radial_segments = 7
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_Plinth"]
+size = Vector3(3.64, 0.16, 3.24)
+
+[sub_resource type="BoxMesh" id="Mesh_Lintel"]
+size = Vector3(3.56, 0.18, 3.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Windows"]
+size = Vector3(3.1, 3.2, 2.69)
+
+[sub_resource type="BoxMesh" id="Mesh_Cornice"]
+size = Vector3(3.25, 0.13, 2.81)
+
+[sub_resource type="BoxMesh" id="Mesh_CorniceDrip"]
+size = Vector3(3.27, 0.045, 2.83)
+
+[sub_resource type="BoxMesh" id="Mesh_Setback"]
+size = Vector3(2.32, 0.67, 2.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Crown"]
+size = Vector3(2.44, 0.14, 2.16)
+
+[sub_resource type="BoxMesh" id="Mesh_CrownCap"]
+size = Vector3(1.34, 0.3, 1.39)
+
+[sub_resource type="BoxMesh" id="Mesh_CapRim"]
+size = Vector3(1.47, 0.065, 1.48)
+
+[sub_resource type="CylinderMesh" id="Mesh_RoofMast"]
+top_radius = 0.024
+bottom_radius = 0.045
+height = 0.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_Pier0"]
+size = Vector3(0.125, 3.27, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_Flute0"]
+size = Vector3(0.036, 3.19, 0.032)
+
+[sub_resource type="BoxMesh" id="Mesh_Pier1"]
+size = Vector3(0.125, 3.56, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_Flute1"]
+size = Vector3(0.036, 3.48, 0.032)
+
+[sub_resource type="BoxMesh" id="Mesh_RearPier0"]
+size = Vector3(0.13, 3.16, 0.13)
+
+[sub_resource type="BoxMesh" id="Mesh_SidePier0"]
+size = Vector3(0.1, 3.21, 0.11)
+
+[sub_resource type="BoxMesh" id="Mesh_LobbyWindow0"]
+size = Vector3(0.62, 0.86, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_LobbySill0"]
+size = Vector3(0.68, 0.06, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_LobbyMullion0"]
+size = Vector3(0.025, 0.88, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_EntryFrame"]
+size = Vector3(1.54, 1.39, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Doors"]
+size = Vector3(1.34, 1.23, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorJoint"]
+size = Vector3(0.028, 1.23, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_Pull0"]
+size = Vector3(0.032, 0.2, 0.041)
+
+[sub_resource type="BoxMesh" id="Mesh_StatusInlay"]
+size = Vector3(1.3, 0.27, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_Threshold"]
+size = Vector3(1.7, 0.1, 0.53)
+
+[sub_resource type="BoxMesh" id="Mesh_Marquee"]
+size = Vector3(3.54, 0.55, 0.65)
+
+[sub_resource type="BoxMesh" id="Mesh_MarqueeCap"]
+size = Vector3(3.63, 0.052, 0.7)
+
+[sub_resource type="BoxMesh" id="Mesh_EntranceLight"]
+size = Vector3(3.37, 0.04, 0.052)
+
+[sub_resource type="BoxMesh" id="Mesh_CrestBase"]
+size = Vector3(0.78, 0.48, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_Crest0"]
+size = Vector3(0.046, 0.15, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Crest1"]
+size = Vector3(0.046, 0.23, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Crest2"]
+size = Vector3(0.046, 0.31, 0.025)
+
+[node name="OfficeBlock" type="Node3D"]
+script = ExtResource("1_office")
+building_index = 1
+grid_width = 12
+grid_height = 12
+mine_count = 20
+difficulty_name = "Office Block"
+hints_per_level = 2
+
+[node name="Pick" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pick"]
+position = Vector3(0, 0.81, 0)
+mesh = SubResource("Mesh_MeshInstance3D")
+material_override = SubResource("Limestone")
+
+[node name="LobbyShape" type="CollisionShape3D" parent="Pick"]
+position = Vector3(0, 0.81, 0)
+shape = SubResource("Shape_lobby")
+
+[node name="TowerShape" type="CollisionShape3D" parent="Pick"]
+position = Vector3(0, 3.19, 0)
+shape = SubResource("Shape_tower")
+
+[node name="EntryPaving" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.085, 1.73)
+mesh = SubResource("Mesh_EntryPaving")
+material_override = SubResource("Patina")
+
+[node name="PavingInlay" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.101, 2.26)
+mesh = SubResource("Mesh_PavingInlay")
+material_override = SubResource("Bronze")
+
+[node name="Planter0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.42, 0.235, 1.95)
+mesh = SubResource("Mesh_Planter0")
+material_override = SubResource("PlanterStone")
+
+[node name="PlanterLip0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.42, 0.378, 1.95)
+mesh = SubResource("Mesh_PlanterLip0")
+material_override = SubResource("Bronze")
+
+[node name="Soil0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.42, 0.402, 1.95)
+mesh = SubResource("Mesh_Soil0")
+material_override = SubResource("Soil")
+
+[node name="Topiary0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.42, 0.577, 1.95)
+mesh = SubResource("Mesh_Topiary0")
+material_override = SubResource("Evergreen")
+
+[node name="LeafTips0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.42, 0.799, 1.95)
+mesh = SubResource("Mesh_LeafTips0")
+material_override = SubResource("NewLeaves")
+
+[node name="Planter1" type="MeshInstance3D" parent="."]
+position = Vector3(1.42, 0.235, 1.95)
+mesh = SubResource("Mesh_Planter0")
+material_override = SubResource("PlanterStone")
+
+[node name="PlanterLip1" type="MeshInstance3D" parent="."]
+position = Vector3(1.42, 0.378, 1.95)
+mesh = SubResource("Mesh_PlanterLip0")
+material_override = SubResource("Bronze")
+
+[node name="Soil1" type="MeshInstance3D" parent="."]
+position = Vector3(1.42, 0.402, 1.95)
+mesh = SubResource("Mesh_Soil0")
+material_override = SubResource("Soil")
+
+[node name="Topiary1" type="MeshInstance3D" parent="."]
+position = Vector3(1.42, 0.577, 1.95)
+mesh = SubResource("Mesh_Topiary0")
+material_override = SubResource("Evergreen")
+
+[node name="LeafTips1" type="MeshInstance3D" parent="."]
+position = Vector3(1.42, 0.799, 1.95)
+mesh = SubResource("Mesh_LeafTips0")
+material_override = SubResource("NewLeaves")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("Mesh_Plinth")
+material_override = SubResource("Patina")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.55, 0)
+mesh = SubResource("Mesh_Lintel")
+material_override = SubResource("Trim")
+
+[node name="Windows" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.18, 0)
+mesh = SubResource("Mesh_Windows")
+material_override = SubResource("Glazing")
+
+[node name="Cornice" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.79, 0)
+mesh = SubResource("Mesh_Cornice")
+material_override = SubResource("Limestone")
+
+[node name="CorniceDrip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.74, 0)
+mesh = SubResource("Mesh_CorniceDrip")
+material_override = SubResource("Bronze")
+
+[node name="Setback" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.16, -0.12)
+mesh = SubResource("Mesh_Setback")
+material_override = SubResource("Glazing")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.56, -0.12)
+mesh = SubResource("Mesh_Crown")
+material_override = SubResource("Trim")
+
+[node name="CrownCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.76, -0.16)
+mesh = SubResource("Mesh_CrownCap")
+material_override = SubResource("Patina")
+
+[node name="CapRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.95, -0.16)
+mesh = SubResource("Mesh_CapRim")
+material_override = SubResource("Bronze")
+
+[node name="RoofMast" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6.25, -0.16)
+mesh = SubResource("Mesh_RoofMast")
+material_override = SubResource("Bronze")
+
+[node name="Pier0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.51, 3.235, 1.34)
+mesh = SubResource("Mesh_Pier0")
+material_override = SubResource("Limestone")
+
+[node name="Flute0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.51, 3.27, 1.415)
+mesh = SubResource("Mesh_Flute0")
+material_override = SubResource("Bronze")
+
+[node name="Pier1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.55, 3.38, 1.34)
+mesh = SubResource("Mesh_Pier1")
+material_override = SubResource("Limestone")
+
+[node name="Flute1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.55, 3.415, 1.415)
+mesh = SubResource("Mesh_Flute1")
+material_override = SubResource("Bronze")
+
+[node name="Pier2" type="MeshInstance3D" parent="."]
+position = Vector3(0.55, 3.38, 1.34)
+mesh = SubResource("Mesh_Pier1")
+material_override = SubResource("Limestone")
+
+[node name="Flute2" type="MeshInstance3D" parent="."]
+position = Vector3(0.55, 3.415, 1.415)
+mesh = SubResource("Mesh_Flute1")
+material_override = SubResource("Bronze")
+
+[node name="Pier3" type="MeshInstance3D" parent="."]
+position = Vector3(1.51, 3.235, 1.34)
+mesh = SubResource("Mesh_Pier0")
+material_override = SubResource("Limestone")
+
+[node name="Flute3" type="MeshInstance3D" parent="."]
+position = Vector3(1.51, 3.27, 1.415)
+mesh = SubResource("Mesh_Flute0")
+material_override = SubResource("Bronze")
+
+[node name="RearPier0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.51, 3.19, -1.31)
+mesh = SubResource("Mesh_RearPier0")
+material_override = SubResource("Limestone")
+
+[node name="SidePier0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.55, 3.2, 0)
+mesh = SubResource("Mesh_SidePier0")
+material_override = SubResource("Limestone")
+
+[node name="LobbyWindow0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.19, 0.91, 1.57)
+mesh = SubResource("Mesh_LobbyWindow0")
+material_override = SubResource("LobbyGlass")
+
+[node name="LobbySill0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.19, 0.47, 1.61)
+mesh = SubResource("Mesh_LobbySill0")
+material_override = SubResource("Bronze")
+
+[node name="LobbyMullion0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.19, 0.91, 1.616)
+mesh = SubResource("Mesh_LobbyMullion0")
+material_override = SubResource("Bronze")
+
+[node name="RearPier1" type="MeshInstance3D" parent="."]
+position = Vector3(1.51, 3.19, -1.31)
+mesh = SubResource("Mesh_RearPier0")
+material_override = SubResource("Limestone")
+
+[node name="SidePier1" type="MeshInstance3D" parent="."]
+position = Vector3(1.55, 3.2, 0)
+mesh = SubResource("Mesh_SidePier0")
+material_override = SubResource("Limestone")
+
+[node name="LobbyWindow1" type="MeshInstance3D" parent="."]
+position = Vector3(1.19, 0.91, 1.57)
+mesh = SubResource("Mesh_LobbyWindow0")
+material_override = SubResource("LobbyGlass")
+
+[node name="LobbySill1" type="MeshInstance3D" parent="."]
+position = Vector3(1.19, 0.47, 1.61)
+mesh = SubResource("Mesh_LobbySill0")
+material_override = SubResource("Bronze")
+
+[node name="LobbyMullion1" type="MeshInstance3D" parent="."]
+position = Vector3(1.19, 0.91, 1.616)
+mesh = SubResource("Mesh_LobbyMullion0")
+material_override = SubResource("Bronze")
+
+[node name="EntryFrame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.79, 1.58)
+mesh = SubResource("Mesh_EntryFrame")
+material_override = SubResource("Patina")
+
+[node name="Doors" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.76, 1.647)
+mesh = SubResource("Mesh_Doors")
+material_override = SubResource("LobbyGlass")
+
+[node name="DoorJoint" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.76, 1.699)
+mesh = SubResource("Mesh_DoorJoint")
+material_override = SubResource("Bronze")
+
+[node name="Pull0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09, 0.68, 1.713)
+mesh = SubResource("Mesh_Pull0")
+material_override = SubResource("Trim")
+
+[node name="Pull1" type="MeshInstance3D" parent="."]
+position = Vector3(0.09, 0.68, 1.713)
+mesh = SubResource("Mesh_Pull0")
+material_override = SubResource("Trim")
+
+[node name="StatusInlay" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 1.702)
+mesh = SubResource("Mesh_StatusInlay")
+material_override = SubResource("Fascia")
+
+[node name="Threshold" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.118, 1.75)
+mesh = SubResource("Mesh_Threshold")
+material_override = SubResource("Limestone")
+
+[node name="Marquee" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.85, 1.72)
+mesh = SubResource("Mesh_Marquee")
+material_override = SubResource("Fascia")
+
+[node name="MarqueeCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.14, 1.72)
+mesh = SubResource("Mesh_MarqueeCap")
+material_override = SubResource("Bronze")
+
+[node name="EntranceLight" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.59, 2.04)
+mesh = SubResource("Mesh_EntranceLight")
+material_override = SubResource("Signal")
+
+[node name="CrestBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.62, 1.39)
+mesh = SubResource("Mesh_CrestBase")
+material_override = SubResource("Fascia")
+
+[node name="Crest0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.22, 4.555, 1.465)
+mesh = SubResource("Mesh_Crest0")
+material_override = SubResource("Bronze")
+
+[node name="Crest1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 4.595, 1.465)
+mesh = SubResource("Mesh_Crest1")
+material_override = SubResource("Bronze")
+
+[node name="Crest2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.635, 1.465)
+mesh = SubResource("Mesh_Crest2")
+material_override = SubResource("Bronze")
+
+[node name="Crest3" type="MeshInstance3D" parent="."]
+position = Vector3(0.11, 4.595, 1.465)
+mesh = SubResource("Mesh_Crest1")
+material_override = SubResource("Bronze")
+
+[node name="Crest4" type="MeshInstance3D" parent="."]
+position = Vector3(0.22, 4.555, 1.465)
+mesh = SubResource("Mesh_Crest0")
+material_override = SubResource("Bronze")
+
+[node name="NameLabel" type="Label3D" parent="."]
+
+[node name="EntranceArea" type="Area3D" parent="."]
+position = Vector3(0, 2, 2.75)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntranceArea"]
+shape = SubResource("Shape_entry")

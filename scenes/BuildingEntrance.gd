@@ -102,7 +102,7 @@ func refresh_lock(highest_unlocked: int) -> void:
 	_name_label.modulate = Color.WHITE if open else Color(0.85, 0.85, 0.88)
 	_name_label.outline_modulate = Color(0, 0, 0, 0.84)
 	_name_label.outline_size = 10
-	_name_label.pixel_size = 0.019
+	_name_label.pixel_size = 0.0105
 
 	if is_instance_valid(_difficulty_label):
 		_difficulty_label.text = "%s: %dx%d / %d mines" % [
@@ -114,14 +114,14 @@ func refresh_lock(highest_unlocked: int) -> void:
 		_difficulty_label.modulate = accent_color.lightened(0.25) if open else Color(0.62, 0.62, 0.66)
 		_difficulty_label.outline_modulate = Color(0, 0, 0, 0.9)
 		_difficulty_label.outline_size = 8
-		_difficulty_label.pixel_size = 0.0145
+		_difficulty_label.pixel_size = 0.0070
 
 	if is_instance_valid(_status_label):
 		_status_label.text = "Press E to enter" if open else "Locked"
 		_status_label.modulate = Color(0.9, 1.0, 0.92) if open else Color(0.86, 0.78, 0.72)
 		_status_label.outline_modulate = Color(0, 0, 0, 0.9)
 		_status_label.outline_size = 7
-		_status_label.pixel_size = 0.0125
+		_status_label.pixel_size = 0.0065
 		_apply_hover_rim()
 	_refresh_window_lights(open)
 
@@ -176,7 +176,7 @@ func _ensure_label_stack() -> void:
 		_status_label = Label3D.new()
 		_status_label.name = "StatusLabel"
 		add_child(_status_label)
-	_status_label.position = Vector3(0, 0.95, 1.72)
+	_status_label.position = Vector3(0, 0.95, 1.84)
 	_status_label.billboard = 1
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -196,9 +196,6 @@ func _ensure_visual_identity() -> void:
 		0:
 			_add_identity_box("IdentityDecorClockBase", Vector3(0.9, 0.9, 0.08), Vector3(0, 3.28, 1.72))
 			_add_identity_box("IdentityDecorClockHands", Vector3(0.12, 0.58, 0.1), Vector3(0, 3.28, 1.78))
-		1:
-			_add_identity_box("IdentityDecorOfficeAntenna", Vector3(0.12, 0.95, 0.12), Vector3(0.8, 4.72, 0.0))
-			_add_identity_box("IdentityDecorOfficeCanopy", Vector3(2.3, 0.18, 0.65), Vector3(0, 1.42, 1.76))
 		2:
 			_add_identity_box("IdentityDecorCrateL", Vector3(0.7, 0.7, 0.7), Vector3(-1.45, 0.38, 1.86))
 			_add_identity_box("IdentityDecorCrateR", Vector3(0.62, 0.62, 0.62), Vector3(1.45, 0.34, 1.86))

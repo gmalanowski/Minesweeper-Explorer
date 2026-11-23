@@ -1,5 +1,5 @@
 extends Node3D
-## City hub: flat floor, four cube buildings (`BuildingEntrance`), on-screen interact hint, pause resume.
+## City plaza, four building entrances, interaction prompts and pause handling.
 
 @onready var buildings_root: Node3D = $Buildings
 @onready var prompt_panel: PanelContainer = $CanvasLayerHints/CenterBottom/PromptPanel
@@ -13,6 +13,8 @@ const MAP_BOUND_HALF := 38.0
 const MAP_WALL_HEIGHT := 5.0
 const HUB_SPAWN := Vector3(0.0, 0.2, 15.0)
 const HUB_LOOK_PITCH := -0.07
+
+var _paving_material := ShaderMaterial.new()
 
 var hub_decor: Node3D = null
 
@@ -106,6 +108,7 @@ func _build_street_kit() -> void:
 		var c: Node = hub_decor.get_child(0)
 		hub_decor.remove_child(c)
 		c.free()
+	_paving_material.shader = preload("res://scenes/plaza_paving.gdshader")
 	_add_road_strip(Vector3(0, 0.022, 0), Vector2(7, 56), 0.0)
 	_add_road_strip(Vector3(0, 0.017, -5), Vector2(56, 7), 0.0)
 	_add_sidewalk_pair()
@@ -159,7 +162,6 @@ func _add_road_strip(center: Vector3, size_xz: Vector2, y_rot_deg: float) -> voi
 
 
 func _add_sidewalk_pair() -> void:
-	var mat := VisualTheme.with_smooth_filter(VisualTheme.sidewalk_concrete())
 	var w := 1.2
 	var len := 58.0
 	var off := 4.6
@@ -168,7 +170,7 @@ func _add_sidewalk_pair() -> void:
 		var bm := BoxMesh.new()
 		bm.size = Vector3(w, 0.1, len)
 		sw.mesh = bm
-		sw.material_override = mat.duplicate()
+		sw.material_override = _paving_material
 		sw.position = Vector3(side * off, 0.03, -5)
 		hub_decor.add_child(sw)
 
@@ -199,7 +201,7 @@ func _add_building_plaza() -> void:
 	var bm := BoxMesh.new()
 	bm.size = Vector3(58, 0.06, 10)
 	slab.mesh = bm
-	slab.material_override = VisualTheme.hub_plaza_stone()
+	slab.material_override = _paving_material
 	slab.position = Vector3(0, 0.04, -5)
 	hub_decor.add_child(slab)
 	for x in [-24.0, -12.0, 0.0, 12.0, 24.0]:
@@ -272,7 +274,7 @@ func _spawn_grass_tufts() -> void:
 
 
 func _spawn_props_along_road() -> void:
-	var lamp_z := [-18.0, -2.0, 12.0, 28.0]
+	var lamp_z := [-18.0, -9.0, 12.0, 28.0]
 	for z in lamp_z:
 		_add_lamp(Vector3(-3.2, 0, z))
 		_add_lamp(Vector3(3.2, 0, z))

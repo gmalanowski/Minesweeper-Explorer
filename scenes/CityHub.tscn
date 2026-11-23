@@ -1,9 +1,10 @@
-[gd_scene load_steps=12 format=3 uid="uid://cityhub_proto_v1"]
+[gd_scene load_steps=13 format=3 uid="uid://cityhub_proto_v1"]
 
 [ext_resource type="Script" path="res://scenes/CityHub.gd" id="1_ch"]
 [ext_resource type="Script" path="res://scenes/BuildingEntrance.gd" id="2_be"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="3_pl"]
 [ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="4_pau"]
+[ext_resource type="PackedScene" path="res://scenes/office/OfficeBlock.tscn" id="5_office"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
 size = Vector2(80, 80)
@@ -125,51 +126,8 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingNorth/EntranceArea"]
 shape = SubResource("BoxShape_trigger")
 
-[node name="BuildingCenter" type="Node3D" parent="Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -5)
-script = ExtResource("2_be")
-building_index = 1
-grid_width = 12
-grid_height = 12
-mine_count = 20
-difficulty_name = "Office Block"
-hints_per_level = 2
-
-[node name="Pick" type="StaticBody3D" parent="Buildings/BuildingCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-collision_layer = 8
-collision_mask = 0
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/BuildingCenter/Pick"]
-mesh = SubResource("BoxMesh_building")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingCenter/Pick"]
-shape = SubResource("BoxShape_building")
-
-[node name="RoofMesh" type="MeshInstance3D" parent="Buildings/BuildingCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.08, 0)
-mesh = SubResource("BoxMesh_roof")
-
-[node name="AccentMesh" type="MeshInstance3D" parent="Buildings/BuildingCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 1.55)
-mesh = SubResource("BoxMesh_accent")
-
-[node name="NameLabel" type="Label3D" parent="Buildings/BuildingCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-text = "Office Block"
-pixel_size = 0.018
-billboard = 1
-outline_size = 8
-
-[node name="EntranceArea" type="Area3D" parent="Buildings/BuildingCenter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2.75)
-collision_layer = 0
-collision_mask = 1
-monitoring = true
-monitorable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BuildingCenter/EntranceArea"]
-shape = SubResource("BoxShape_trigger")
+[node name="BuildingCenter" parent="Buildings" instance=ExtResource("5_office")]
+position = Vector3(-4, 0, -5)
 
 [node name="BuildingEast" type="Node3D" parent="Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5)

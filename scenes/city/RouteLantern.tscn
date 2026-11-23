@@ -1,0 +1,182 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scenes/city/RouteLantern.gd" id="lamp"]
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.2235, 0.302, 0.3176, 1)
+
+[sub_resource type="StandardMaterial3D" id="Collar"]
+albedo_color = Color(0.7451, 0.5843, 0.3608, 1)
+
+[sub_resource type="StandardMaterial3D" id="MilkGlass"]
+albedo_color = Color(0.4588, 0.4353, 0.3765, 1)
+roughness = 0.38
+emission_enabled = true
+emission = Color(1.0, 0.7686, 0.4235, 1)
+emission_energy_multiplier = 0
+resource_local_to_scene = true
+
+[sub_resource type="CylinderMesh" id="OctagonalFootMesh0"]
+bottom_radius = 0.25
+top_radius = 0.22
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="PlinthMesh1"]
+bottom_radius = 0.16
+top_radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="FootBandMesh2"]
+bottom_radius = 0.145
+top_radius = 0.145
+height = 0.055
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="PostMesh3"]
+bottom_radius = 0.092
+top_radius = 0.058
+height = 1.03
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="NeckMesh4"]
+bottom_radius = 0.105
+top_radius = 0.085
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="LanternBaseMesh5"]
+bottom_radius = 0.14
+top_radius = 0.22
+height = 0.13
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GlassMesh6"]
+bottom_radius = 0.19
+top_radius = 0.24
+height = 0.38
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="EavesMesh7"]
+bottom_radius = 0.28
+top_radius = 0.28
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="RoofMesh8"]
+bottom_radius = 0.28
+top_radius = 0.045
+height = 0.18
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="FinialMesh9"]
+bottom_radius = 0.055
+top_radius = 0.019
+height = 0.105
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Frame0Mesh10"]
+size = Vector3(0.031, 0.4, 0.031)
+
+[sub_resource type="CylinderShape3D" id="Footprint"]
+radius = 0.14
+height = 2.1
+
+[node name="RouteLantern" type="Node3D"]
+script = ExtResource("lamp")
+
+[node name="OctagonalFoot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("OctagonalFootMesh0")
+material_override = SubResource("Iron")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("PlinthMesh1")
+material_override = SubResource("Iron")
+
+[node name="FootBand" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.37, 0)
+mesh = SubResource("FootBandMesh2")
+material_override = SubResource("Collar")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("PostMesh3")
+material_override = SubResource("Iron")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.46, 0)
+mesh = SubResource("NeckMesh4")
+material_override = SubResource("Collar")
+
+[node name="LanternBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.57, 0)
+mesh = SubResource("LanternBaseMesh5")
+material_override = SubResource("Iron")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.81, 0)
+mesh = SubResource("GlassMesh6")
+material_override = SubResource("MilkGlass")
+
+[node name="Eaves" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.04, 0)
+mesh = SubResource("EavesMesh7")
+material_override = SubResource("Collar")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.14, 0)
+mesh = SubResource("RoofMesh8")
+material_override = SubResource("Iron")
+
+[node name="Finial" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.26, 0)
+mesh = SubResource("FinialMesh9")
+material_override = SubResource("Collar")
+
+[node name="Frame0" type="MeshInstance3D" parent="."]
+position = Vector3(0.14284, 1.81, 0.14284)
+mesh = SubResource("Frame0Mesh10")
+material_override = SubResource("Iron")
+
+[node name="Frame1" type="MeshInstance3D" parent="."]
+position = Vector3(0.14284, 1.81, -0.14284)
+mesh = SubResource("Frame0Mesh10")
+material_override = SubResource("Iron")
+
+[node name="Frame2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.14284, 1.81, -0.14284)
+mesh = SubResource("Frame0Mesh10")
+material_override = SubResource("Iron")
+
+[node name="Frame3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.14284, 1.81, 0.14284)
+mesh = SubResource("Frame0Mesh10")
+material_override = SubResource("Iron")
+
+[node name="Pool" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.66, 0)
+light_color = Color(1.0, 0.7608, 0.5059, 1)
+light_energy = 0
+omni_range = 3.2
+shadow_enabled = false
+visible = false
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("Footprint")

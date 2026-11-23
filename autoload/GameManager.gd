@@ -57,6 +57,8 @@ var pending_building_index: int = 0
 var pending_custom_level: Dictionary = {}
 ## Bit i = 1 once building i has been cleared at least once this run.
 var buildings_cleared_mask: int = 0
+## First clear to celebrate on the next city visit. Resuming a save shows the settled city.
+var pending_city_restoration := -1
 var warehouse_scan_available := false
 var tutorial_completed: bool = false
 ## Highest building index the player may enter (0 .. BUILDING_COUNT-1).
@@ -102,6 +104,7 @@ func _process(delta: float) -> void:
 
 ## Full new run: scores, lives, masks, timers, state → CITY. Does not change scene.
 func reset_game() -> void:
+	pending_city_restoration = -1
 	score = 0
 	lives = STARTING_LIVES
 	current_level = 0
@@ -421,8 +424,10 @@ func level_complete() -> void:
 # ---------------------------------------------------------------------------
 
 func notify_building_cleared(building_index: int) -> void:
-	if building_index == 2 and (buildings_cleared_mask & (1 << building_index)) == 0:
-		warehouse_scan_available = true
+	if not is_building_cleared(building_index):
+		pending_city_restoration = building_index
+		if building_index == 2:
+			warehouse_scan_available = true
 	buildings_cleared_mask |= (1 << building_index)
 	if building_index == highest_unlocked_building_index and highest_unlocked_building_index < BUILDING_COUNT - 1:
 		highest_unlocked_building_index += 1
@@ -431,6 +436,10 @@ func notify_building_cleared(building_index: int) -> void:
 	if has_checkpoint():
 		_write_checkpoint(_campaign_data(score, lives, buildings_cleared_mask, tutorial_completed,
 				warehouse_scan_available, run_life_lost, run_elapsed_sec))
+
+
+func is_building_cleared(building_index: int) -> bool:
+	return (buildings_cleared_mask & (1 << building_index)) != 0
 
 
 func is_building_enterable(building_index: int) -> bool:

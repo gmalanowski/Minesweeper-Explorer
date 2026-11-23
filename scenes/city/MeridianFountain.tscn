@@ -1,0 +1,178 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Shader" path="res://scenes/city/basin.gdshader" id="ripple"]
+
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.2039, 0.2471, 0.298, 1)
+
+[sub_resource type="StandardMaterial3D" id="Bronze"]
+albedo_color = Color(0.5451, 0.3804, 0.2549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.8235, 0.6588, 0.3961, 1)
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.6824, 0.6118, 0.5176, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ceramic"]
+albedo_color = Color(0.851, 0.7804, 0.6471, 1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.6235, 0.3804, 0.2706, 1)
+
+[sub_resource type="StandardMaterial3D" id="Green"]
+albedo_color = Color(0.1922, 0.3804, 0.3529, 1)
+
+[sub_resource type="StandardMaterial3D" id="Leaves"]
+albedo_color = Color(0.4118, 0.5216, 0.3961, 1)
+
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("ripple")
+
+[sub_resource type="CylinderMesh" id="StepMesh0"]
+top_radius = 2.12
+bottom_radius = 2.12
+height = 0.16
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="BasinMesh1"]
+top_radius = 2.03
+bottom_radius = 1.98
+height = 0.34
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="WaterMesh2"]
+top_radius = 1.89
+bottom_radius = 1.89
+height = 0.034
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="LipMesh3"]
+inner_radius = 1.889
+outer_radius = 2.041
+rings = 48
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="ColumnMesh4"]
+top_radius = 0.29
+bottom_radius = 0.43
+height = 0.55
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CapMesh5"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.11
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="Orbit0Mesh6"]
+inner_radius = 0.886
+outer_radius = 0.954
+rings = 48
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Orbit1Mesh7"]
+inner_radius = 0.801
+outer_radius = 0.869
+rings = 48
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Orbit2Mesh8"]
+inner_radius = 0.716
+outer_radius = 0.784
+rings = 48
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="GlobeMesh9"]
+radius = 0.29
+height = 0.58
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="PolarAxisMesh10"]
+top_radius = 0.033
+bottom_radius = 0.033
+height = 2.02
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Footprint"]
+radius = 2.0
+height = 0.56
+
+[node name="MeridianFountain" type="Node3D"]
+
+
+[node name="Step" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("StepMesh0")
+material_override = SubResource("Stone")
+
+[node name="Basin" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.33, 0)
+mesh = SubResource("BasinMesh1")
+material_override = SubResource("Slate")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.489, 0)
+mesh = SubResource("WaterMesh2")
+material_override = SubResource("Water")
+
+[node name="Lip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("LipMesh3")
+material_override = SubResource("Ceramic")
+
+[node name="Column" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("ColumnMesh4")
+material_override = SubResource("Stone")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapMesh5")
+material_override = SubResource("Bronze")
+
+[node name="Orrery" type="Node3D" parent="."]
+position = Vector3(0, 1.75, 0)
+
+[node name="Orbit0" type="MeshInstance3D" parent="Orrery"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Orbit0Mesh6")
+material_override = SubResource("Brass")
+
+[node name="Orbit1" type="MeshInstance3D" parent="Orrery"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(1.5708, 0, -0.26)
+mesh = SubResource("Orbit1Mesh7")
+material_override = SubResource("Green")
+
+[node name="Orbit2" type="MeshInstance3D" parent="Orrery"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(1, 0.45, 0.65)
+mesh = SubResource("Orbit2Mesh8")
+material_override = SubResource("Brass")
+
+[node name="Globe" type="MeshInstance3D" parent="Orrery"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("GlobeMesh9")
+material_override = SubResource("Green")
+
+[node name="PolarAxis" type="MeshInstance3D" parent="Orrery"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0.13, 0, -0.26)
+mesh = SubResource("PolarAxisMesh10")
+material_override = SubResource("Bronze")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.28, 0)
+shape = SubResource("Footprint")

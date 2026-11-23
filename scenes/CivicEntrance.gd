@@ -4,9 +4,24 @@ extends BuildingEntrance
 @onready var _entry_light: StandardMaterial3D = $EntranceLight.material_override
 
 
+var _original_color: Dictionary[StandardMaterial3D, Color] = {}
+
+
 func _ensure_visual_identity() -> void:
 	_door_glow = $EntranceLight
-	set_process(false) # These windows light up when the building unlocks.
+	_pick.set_collision_layer_value(1, true)
+	var copies: Dictionary[StandardMaterial3D, StandardMaterial3D] = {}
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		var original := part.material_override as StandardMaterial3D
+		if original == null or part == _door_glow:
+			continue
+		if not copies.has(original):
+			var local := original.duplicate() as StandardMaterial3D
+			copies[original] = local
+			_original_color[local] = original.albedo_color
+		part.material_override = copies[original]
+	set_process(false)
 
 
 func _ensure_label_stack() -> void:
@@ -29,15 +44,35 @@ func _ensure_label_stack() -> void:
 
 func refresh_lock(highest_unlocked: int) -> void:
 	var open := building_index <= highest_unlocked
-	_glazing.set_shader_parameter(&"occupied", 1.0 if open else 0.0)
+	var cleared := GameManager.is_building_cleared(building_index)
+	_glazing.set_shader_parameter(&"occupied", 0.58 if open else 0.0)
+	_set_restoration(1.0 if cleared else 0.0)
 	_entry_light.albedo_color = Color("#e4bb73") if open else Color("#55666a")
 	_entry_light.emission_enabled = open
 	_name_label.text = difficulty_name.to_upper()
 	_difficulty_label.text = "%s   ·   %d × %d   ·   %d mines" % [
 		VisualTheme.hub_difficulty_short(building_index), grid_width, grid_height, mine_count]
 	_status_label.text = "Press E to enter" if open else "Locked"
+	if cleared:
+		_status_label.text = "Restored · E to replay"
 	_status_label.modulate = Color("#f4e2af") if open else Color("#bdc6c8")
 	_apply_hover_rim()
+
+
+func _set_restoration(amount: float) -> void:
+	_glazing.set_shader_parameter(&"restored", amount)
+	for material in _original_color:
+		var paint := _original_color[material]
+		var gray := paint.get_luminance() * 0.73
+		var weathered := paint.lerp(Color(gray, gray, gray, paint.a), 0.74)
+		material.albedo_color = weathered.lerp(paint, amount)
+
+
+func celebrate_restoration() -> void:
+	_set_restoration(0.0)
+	var lights := create_tween().set_trans(Tween.TRANS_SINE)
+	lights.tween_interval(0.48)
+	lights.tween_method(_set_restoration, 0.0, 1.0, 0.85)
 
 
 func _apply_hover_rim() -> void:

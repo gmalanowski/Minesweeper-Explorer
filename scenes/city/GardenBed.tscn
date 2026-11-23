@@ -1,0 +1,166 @@
+[gd_scene load_steps=14 format=3]
+
+
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.6275, 0.5804, 0.502, 1)
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.8078, 0.698, 0.5451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Soil"]
+albedo_color = Color(0.2863, 0.2353, 0.2196, 1)
+
+[sub_resource type="StandardMaterial3D" id="Leaf"]
+albedo_color = Color(0.2471, 0.4, 0.3529, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tips"]
+albedo_color = Color(0.4431, 0.5451, 0.4039, 1)
+
+[sub_resource type="StandardMaterial3D" id="Bloom"]
+albedo_color = Color(0.8118, 0.5216, 0.3725, 1)
+
+[sub_resource type="BoxMesh" id="TerraceMesh0"]
+size = Vector3(3.4, 0.28, 1.25)
+
+[sub_resource type="BoxMesh" id="CopingMesh1"]
+size = Vector3(3.48, 0.09, 1.32)
+
+[sub_resource type="BoxMesh" id="EarthMesh2"]
+size = Vector3(3.3, 0.034, 1.12)
+
+[sub_resource type="SphereMesh" id="Rosemary0Mesh3"]
+radius = 0.31
+height = 0.62
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Flower00Mesh4"]
+radius = 0.078
+height = 0.156
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="Rosemary1Mesh5"]
+radius = 0.36
+height = 0.72
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxShape3D" id="Footprint"]
+size = Vector3(3.45, 0.47, 1.31)
+
+[node name="GardenBed" type="Node3D"]
+
+
+[node name="Terrace" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("TerraceMesh0")
+material_override = SubResource("Stone")
+
+[node name="Coping" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.315, 0)
+mesh = SubResource("CopingMesh1")
+material_override = SubResource("Edge")
+
+[node name="Earth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.37, 0)
+mesh = SubResource("EarthMesh2")
+material_override = SubResource("Soil")
+
+[node name="Rosemary0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.33, 0.5, 0.12)
+mesh = SubResource("Rosemary0Mesh3")
+material_override = SubResource("Tips")
+
+[node name="Flower00" type="MeshInstance3D" parent="."]
+position = Vector3(-1.2, 0.72, 0.1)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Flower01" type="MeshInstance3D" parent="."]
+position = Vector3(-1.46, 0.755, 0.17)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Rosemary1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 0.5, -0.12)
+mesh = SubResource("Rosemary1Mesh5")
+material_override = SubResource("Leaf")
+
+[node name="Flower10" type="MeshInstance3D" parent="."]
+position = Vector3(-0.67, 0.72, -0.1)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Flower11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.93, 0.755, -0.03)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Rosemary2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.27, 0.5, 0.12)
+mesh = SubResource("Rosemary0Mesh3")
+material_override = SubResource("Leaf")
+
+[node name="Flower20" type="MeshInstance3D" parent="."]
+position = Vector3(-0.14, 0.72, 0.1)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Flower21" type="MeshInstance3D" parent="."]
+position = Vector3(-0.4, 0.755, 0.17)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Rosemary3" type="MeshInstance3D" parent="."]
+position = Vector3(0.26, 0.5, -0.12)
+mesh = SubResource("Rosemary1Mesh5")
+material_override = SubResource("Tips")
+
+[node name="Flower30" type="MeshInstance3D" parent="."]
+position = Vector3(0.39, 0.72, -0.1)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Flower31" type="MeshInstance3D" parent="."]
+position = Vector3(0.13, 0.755, -0.03)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Rosemary4" type="MeshInstance3D" parent="."]
+position = Vector3(0.79, 0.5, 0.12)
+mesh = SubResource("Rosemary0Mesh3")
+material_override = SubResource("Leaf")
+
+[node name="Flower40" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, 0.72, 0.1)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Flower41" type="MeshInstance3D" parent="."]
+position = Vector3(0.66, 0.755, 0.17)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Rosemary5" type="MeshInstance3D" parent="."]
+position = Vector3(1.32, 0.5, -0.12)
+mesh = SubResource("Rosemary1Mesh5")
+material_override = SubResource("Leaf")
+
+[node name="Flower50" type="MeshInstance3D" parent="."]
+position = Vector3(1.45, 0.72, -0.1)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Flower51" type="MeshInstance3D" parent="."]
+position = Vector3(1.19, 0.755, -0.03)
+mesh = SubResource("Flower00Mesh4")
+material_override = SubResource("Bloom")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.235, 0)
+shape = SubResource("Footprint")

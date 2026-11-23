@@ -1,0 +1,116 @@
+[gd_scene load_steps=14 format=3]
+
+
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.6902, 0.6353, 0.5451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_color = Color(0.4471, 0.3412, 0.2549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Canopy"]
+albedo_color = Color(0.2549, 0.3922, 0.3412, 1)
+
+[sub_resource type="StandardMaterial3D" id="Bright"]
+albedo_color = Color(0.4392, 0.5451, 0.4078, 1)
+
+[sub_resource type="StandardMaterial3D" id="Shade"]
+albedo_color = Color(0.2471, 0.349, 0.3098, 1)
+
+[sub_resource type="CylinderMesh" id="TreeRingMesh0"]
+top_radius = 0.79
+bottom_radius = 0.79
+height = 0.18
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="PlantingSoilMesh1"]
+top_radius = 0.69
+bottom_radius = 0.69
+height = 0.04
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="TrunkMesh2"]
+top_radius = 0.1
+bottom_radius = 0.16
+height = 2.23
+radial_segments = 32
+rings = 1
+
+[sub_resource type="SphereMesh" id="Crown0Mesh3"]
+radius = 0.93
+height = 1.7019000000000002
+radial_segments = 7
+rings = 3
+
+[sub_resource type="SphereMesh" id="Crown1Mesh4"]
+radius = 0.9
+height = 1.647
+radial_segments = 7
+rings = 3
+
+[sub_resource type="SphereMesh" id="Crown2Mesh5"]
+radius = 0.91
+height = 1.6653000000000002
+radial_segments = 7
+rings = 3
+
+[sub_resource type="SphereMesh" id="Crown3Mesh6"]
+radius = 0.88
+height = 1.6104
+radial_segments = 7
+rings = 3
+
+[sub_resource type="CylinderShape3D" id="Footprint"]
+radius = 0.28
+height = 2.12
+
+[node name="SquareTree" type="Node3D"]
+
+
+[node name="TreeRing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("TreeRingMesh0")
+material_override = SubResource("Stone")
+
+[node name="PlantingSoil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("PlantingSoilMesh1")
+material_override = SubResource("Bark")
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.24, 0)
+mesh = SubResource("TrunkMesh2")
+material_override = SubResource("Bark")
+
+[node name="Crown0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.55, 2.7, 0.05)
+rotation = Vector3(0.12, 0, 0.18)
+mesh = SubResource("Crown0Mesh3")
+material_override = SubResource("Canopy")
+
+[node name="Crown1" type="MeshInstance3D" parent="."]
+position = Vector3(0.54, 2.87, 0.1)
+rotation = Vector3(0.12, 0.76, 0.18)
+mesh = SubResource("Crown1Mesh4")
+material_override = SubResource("Bright")
+
+[node name="Crown2" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 3.1, -0.56)
+rotation = Vector3(0.12, 1.52, 0.18)
+mesh = SubResource("Crown2Mesh5")
+material_override = SubResource("Shade")
+
+[node name="Crown3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.16, 3.65, 0)
+rotation = Vector3(0.12, 2.28, 0.18)
+mesh = SubResource("Crown3Mesh6")
+material_override = SubResource("Bright")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.18, 0)
+shape = SubResource("Footprint")

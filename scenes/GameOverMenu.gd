@@ -104,9 +104,13 @@ func _fill_stats(screen: GameManager.ResultsScreen) -> void:
 
 func _configure_buttons(screen: GameManager.ResultsScreen) -> void:
 	var can_restart := not GameManager.last_level_start_data.is_empty()
-	%RestartBtn.visible = screen != GameManager.ResultsScreen.RUN_VICTORY
+	%RestartBtn.visible = true
 	%RestartBtn.disabled = not can_restart and screen != GameManager.ResultsScreen.LEVEL_COMPLETE
 	%RestartBtn.text = "Next Level" if screen == GameManager.ResultsScreen.LEVEL_COMPLETE else "Retry"
+
+	if screen == GameManager.ResultsScreen.RUN_VICTORY:
+		%RestartBtn.disabled = false
+		%RestartBtn.text = "Visit restored city"
 
 	%ReturnCityBtn.visible = true
 	%ReturnCityBtn.text = "Main Menu" if screen == GameManager.ResultsScreen.RUN_VICTORY else "Back to City"
@@ -240,7 +244,9 @@ func _on_return_city_pressed() -> void:
 func _on_restart_pressed() -> void:
 	if is_instance_valid(PrototypeAudio):
 		PrototypeAudio.play_ui_click()
-	if GameManager.last_results_screen == GameManager.ResultsScreen.LEVEL_COMPLETE:
+	if GameManager.last_results_screen == GameManager.ResultsScreen.RUN_VICTORY:
+		await GameManager.return_to_city()
+	elif GameManager.last_results_screen == GameManager.ResultsScreen.LEVEL_COMPLETE:
 		await GameManager.start_next_level()
 	else:
 		await GameManager.restart_current_level()

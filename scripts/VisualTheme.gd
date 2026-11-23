@@ -591,22 +591,22 @@ static func make_city_environment() -> Environment:
 	_apply_city_plaza_sky(env)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = Color(0.58, 0.6, 0.72)
-	env.ambient_light_energy = 0.64
+	env.ambient_light_energy = 0.52
 	env.ambient_light_sky_contribution = 0.82
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 6.2
-	env.tonemap_exposure = 1.08
+	env.tonemap_exposure = 0.94
 	env.ssao_enabled = true
 	env.ssao_radius = 1.55
 	env.ssao_intensity = 2.05
 	env.sdfgi_enabled = false
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = 0.016
-	env.fog_light_color = Color(0.62, 0.74, 0.96)
+	env.fog_density = 0.012
+	env.fog_light_color = Color("#a49aaa")
 	env.fog_light_energy = 0.72
-	env.fog_aerial_perspective = 0.42
-	env.fog_sky_affect = 0.62
+	env.fog_aerial_perspective = 0.28
+	env.fog_sky_affect = 0.14
 	env.fog_sun_scatter = 0.18
 	env.glow_enabled = true
 	env.glow_intensity = 0.32
@@ -619,13 +619,14 @@ static func make_city_environment() -> Environment:
 static func _apply_city_plaza_sky(env: Environment) -> void:
 	var sky := Sky.new()
 	var mat := ProceduralSkyMaterial.new()
-	mat.sky_top_color = Color(0.08, 0.14, 0.38)
-	mat.sky_horizon_color = Color(0.55, 0.68, 0.94)
+	mat.sky_top_color = Color("#384c6b")
+	mat.sky_horizon_color = Color("#d6a489")
 	mat.ground_bottom_color = Color(0.1, 0.12, 0.14)
-	mat.ground_horizon_color = Color(0.34, 0.4, 0.46)
-	mat.sun_angle_max = 38.0
+	mat.ground_horizon_color = Color("#94858a")
+	mat.sky_curve = 0.22
+	mat.sun_angle_max = 8.0
 	mat.sun_curve = 0.12
-	mat.energy_multiplier = 1.18
+	mat.energy_multiplier = 0.88
 	sky.sky_material = mat
 	env.sky = sky
 

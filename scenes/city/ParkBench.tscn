@@ -1,0 +1,122 @@
+[gd_scene load_steps=11 format=3]
+
+
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.2078, 0.298, 0.3137, 1)
+
+[sub_resource type="StandardMaterial3D" id="Oak"]
+albedo_color = Color(0.6824, 0.4392, 0.2941, 1)
+
+[sub_resource type="StandardMaterial3D" id="Bolt"]
+albedo_color = Color(0.7529, 0.6039, 0.4039, 1)
+
+[sub_resource type="BoxMesh" id="SeatSlat0Mesh0"]
+size = Vector3(2.05, 0.085, 0.145)
+
+[sub_resource type="BoxMesh" id="BackSlat0Mesh1"]
+size = Vector3(2.05, 0.16, 0.075)
+
+[sub_resource type="BoxMesh" id="Leg00Mesh2"]
+size = Vector3(0.085, 0.48, 0.095)
+
+[sub_resource type="BoxMesh" id="BackPost0Mesh3"]
+size = Vector3(0.082, 0.76, 0.08)
+
+[sub_resource type="BoxMesh" id="Arm0Mesh4"]
+size = Vector3(0.09, 0.06, 0.52)
+
+[sub_resource type="BoxMesh" id="ArmBrace0Mesh5"]
+size = Vector3(0.065, 0.22, 0.07)
+
+[sub_resource type="BoxShape3D" id="Footprint"]
+size = Vector3(2.05, 0.88, 0.55)
+
+[node name="ParkBench" type="Node3D"]
+
+
+[node name="SeatSlat0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, -0.15)
+mesh = SubResource("SeatSlat0Mesh0")
+material_override = SubResource("Oak")
+
+[node name="SeatSlat1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, 0.02)
+mesh = SubResource("SeatSlat0Mesh0")
+material_override = SubResource("Oak")
+
+[node name="SeatSlat2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, 0.19)
+mesh = SubResource("SeatSlat0Mesh0")
+material_override = SubResource("Oak")
+
+[node name="BackSlat0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.78, -0.26)
+rotation = Vector3(-0.1, 0, 0)
+mesh = SubResource("BackSlat0Mesh1")
+material_override = SubResource("Oak")
+
+[node name="BackSlat1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.98, -0.282)
+rotation = Vector3(-0.1, 0, 0)
+mesh = SubResource("BackSlat0Mesh1")
+material_override = SubResource("Oak")
+
+[node name="Leg00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.76, 0.26, -0.17)
+mesh = SubResource("Leg00Mesh2")
+material_override = SubResource("Iron")
+
+[node name="Leg01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.76, 0.26, 0.19)
+mesh = SubResource("Leg00Mesh2")
+material_override = SubResource("Iron")
+
+[node name="BackPost0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.76, 0.67, -0.29)
+rotation = Vector3(-0.1, 0, 0)
+mesh = SubResource("BackPost0Mesh3")
+material_override = SubResource("Iron")
+
+[node name="Arm0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.76, 0.73, 0)
+mesh = SubResource("Arm0Mesh4")
+material_override = SubResource("Bolt")
+
+[node name="ArmBrace0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.76, 0.6, 0.19)
+mesh = SubResource("ArmBrace0Mesh5")
+material_override = SubResource("Iron")
+
+[node name="Leg10" type="MeshInstance3D" parent="."]
+position = Vector3(0.76, 0.26, -0.17)
+mesh = SubResource("Leg00Mesh2")
+material_override = SubResource("Iron")
+
+[node name="Leg11" type="MeshInstance3D" parent="."]
+position = Vector3(0.76, 0.26, 0.19)
+mesh = SubResource("Leg00Mesh2")
+material_override = SubResource("Iron")
+
+[node name="BackPost1" type="MeshInstance3D" parent="."]
+position = Vector3(0.76, 0.67, -0.29)
+rotation = Vector3(-0.1, 0, 0)
+mesh = SubResource("BackPost0Mesh3")
+material_override = SubResource("Iron")
+
+[node name="Arm1" type="MeshInstance3D" parent="."]
+position = Vector3(0.76, 0.73, 0)
+mesh = SubResource("Arm0Mesh4")
+material_override = SubResource("Bolt")
+
+[node name="ArmBrace1" type="MeshInstance3D" parent="."]
+position = Vector3(0.76, 0.6, 0.19)
+mesh = SubResource("ArmBrace0Mesh5")
+material_override = SubResource("Iron")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.5, -0.02)
+shape = SubResource("Footprint")

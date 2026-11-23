@@ -11,10 +11,12 @@ extends Node3D
 
 const MAP_BOUND_HALF := 38.0
 const MAP_WALL_HEIGHT := 5.0
-const HUB_SPAWN := Vector3(0.0, 0.2, 15.0)
-const HUB_LOOK_PITCH := -0.07
+const SQUARE := preload("res://scenes/city/CitySquare.tscn")
+const LANTERN := preload("res://scenes/city/RouteLantern.tscn")
+const LAMPS_PER_BLOCK := 3
 
-var _paving_material := ShaderMaterial.new()
+var _doors: Array[BuildingEntrance] = []
+var _route: Array[RouteLantern] = []
 
 var hub_decor: Node3D = null
 
@@ -37,8 +39,8 @@ func _ready() -> void:
 		floor_mesh.material_override = VisualTheme.with_smooth_filter(VisualTheme.grass())
 	var sun := $DirectionalLight3D as DirectionalLight3D
 	if sun:
-		sun.light_energy = 1.48
-		sun.light_color = Color(1, 0.94, 0.82)
+		sun.light_energy = 0.84
+		sun.light_color = Color("#ffcfad")
 		sun.light_indirect_energy = 0.26
 		sun.light_specular = 0.48
 		sun.shadow_enabled = true
@@ -48,30 +50,35 @@ func _ready() -> void:
 		sun.light_angular_distance = 0.55
 	var fill := get_node_or_null("FillLight") as OmniLight3D
 	if fill:
-		fill.light_energy = 0.62
+		fill.light_energy = 0.32
 		fill.light_color = Color(0.78, 0.88, 1, 1)
+	for child in buildings_root.get_children():
+		if child is BuildingEntrance:
+			_doors.append(child)
+	_doors.sort_custom(func(a: BuildingEntrance, b: BuildingEntrance) -> bool: return a.building_index < b.building_index)
 	_build_street_kit()
 	_build_map_boundaries()
 	_setup_player_spawn()
-	_style_hub_hint()
 	GameManager.unlock_changed.connect(_on_unlock)
 	_on_unlock(GameManager.highest_unlocked_building_index)
+	var restored := GameManager.pending_city_restoration
+	GameManager.pending_city_restoration = -1
+	if restored >= 0:
+		_celebrate(restored)
 
 
 func _setup_player_spawn() -> void:
-	var pl := $Player as CharacterBody3D
-	if pl == null:
-		return
-	pl.global_position = HUB_SPAWN
-	pl.rotation = Vector3.ZERO
-	var cam := pl.get_node_or_null("Camera3D") as Camera3D
-	if cam:
-		cam.rotation.x = HUB_LOOK_PITCH
-
-
-func _style_hub_hint() -> void:
-	if is_instance_valid(top_hint_label):
-		top_hint_label.text = "City hub — E: Enter building · Esc: Pause"
+	var target := GameManager.highest_unlocked_building_index
+	var next_door := _doors[target]
+	var plaza_x := next_door.position.x + 2.1
+	if target > 0:
+		plaza_x = (next_door.position.x + _doors[target - 1].position.x) * 0.5
+	var player := $Player as PlayerController
+	player.position = Vector3(plaza_x, 0.2, 6.65)
+	player.hub_fall_respawn = player.position
+	player.rotation.y = atan2(plaza_x - next_door.position.x, player.position.z - next_door.position.z) * 0.35
+	var camera := player.get_node("Camera3D") as Camera3D
+	camera.rotation.x = 0.046
 
 
 func _refit_hub_prompt() -> void:
@@ -102,23 +109,38 @@ func set_hub_building_hover(building_index: int) -> void:
 
 
 func _build_street_kit() -> void:
-	if not is_instance_valid(hub_decor):
-		return
-	while hub_decor.get_child_count() > 0:
-		var c: Node = hub_decor.get_child(0)
-		hub_decor.remove_child(c)
-		c.free()
-	_paving_material.shader = preload("res://scenes/plaza_paving.gdshader")
-	_add_road_strip(Vector3(0, 0.022, 0), Vector2(7, 56), 0.0)
-	_add_road_strip(Vector3(0, 0.017, -5), Vector2(56, 7), 0.0)
-	_add_sidewalk_pair()
-	_add_road_markings()
-	_add_building_plaza()
-	_add_center_fountain()
-	_spawn_props_along_road()
+	hub_decor.add_child(SQUARE.instantiate())
 	_spawn_trees_scattered()
-	_spawn_grass_tufts()
-	_add_plaza_bollards()
+	# One welcoming lamp at the hall and three lights along each subsequent block.
+	_add_route_lamp(_doors[0].position.x - 1.75)
+	for i in range(1, _doors.size()):
+		var from_x := _doors[i - 1].position.x
+		var to_x := _doors[i].position.x
+		for j in LAMPS_PER_BLOCK:
+			var fraction := (j + 0.6) / LAMPS_PER_BLOCK
+			_add_route_lamp(lerpf(from_x, to_x, fraction))
+
+
+func _add_route_lamp(x: float) -> void:
+	var lamp := LANTERN.instantiate() as RouteLantern
+	lamp.scale = Vector3.ONE * 0.68
+	lamp.position = Vector3(x, 0.09, -0.46)
+	hub_decor.add_child(lamp)
+	_route.append(lamp)
+
+
+func _celebrate(index: int) -> void:
+	_doors[index].celebrate_restoration()
+	var sequence := create_tween()
+	sequence.tween_interval(0.58)
+	sequence.tween_callback(PrototypeAudio.play_level_cleared)
+	if index >= _doors.size() - 1:
+		return
+	for j in LAMPS_PER_BLOCK:
+		var lamp := _route[1 + index * LAMPS_PER_BLOCK + j]
+		lamp.set_power(0.0)
+		sequence.tween_interval(0.28)
+		sequence.tween_callback(lamp.ignite)
 
 
 func _build_map_boundaries() -> void:
@@ -150,203 +172,12 @@ func _add_boundary_wall(parent: Node, pos: Vector3, size: Vector3) -> void:
 	parent.add_child(body)
 
 
-func _add_road_strip(center: Vector3, size_xz: Vector2, y_rot_deg: float) -> void:
-	var road := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(size_xz.x, 0.08, size_xz.y)
-	road.mesh = bm
-	road.material_override = VisualTheme.with_smooth_filter(VisualTheme.asphalt())
-	road.position = center
-	road.rotation_degrees = Vector3(0, y_rot_deg, 0)
-	hub_decor.add_child(road)
-
-
-func _add_sidewalk_pair() -> void:
-	var w := 1.2
-	var len := 58.0
-	var off := 4.6
-	for side in [-1.0, 1.0]:
-		var sw := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(w, 0.1, len)
-		sw.mesh = bm
-		sw.material_override = _paving_material
-		sw.position = Vector3(side * off, 0.03, -5)
-		hub_decor.add_child(sw)
-
-
-func _add_road_markings() -> void:
-	var mark := VisualTheme.hub_road_marking()
-	for z in range(-24, 24, 4):
-		var dash := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.14, 0.02, 2.2)
-		dash.mesh = bm
-		dash.material_override = mark
-		dash.position = Vector3(0, 0.05, float(z))
-		hub_decor.add_child(dash)
-	for side in [-1.0, 1.0]:
-		for i in range(5):
-			var stripe := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.55, 0.02, 0.16)
-			stripe.mesh = bm
-			stripe.material_override = mark
-			stripe.position = Vector3(side * 2.1, 0.048, -8.4 + i * 0.42)
-			hub_decor.add_child(stripe)
-
-
-func _add_building_plaza() -> void:
-	var slab := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(58, 0.06, 10)
-	slab.mesh = bm
-	slab.material_override = _paving_material
-	slab.position = Vector3(0, 0.04, -5)
-	hub_decor.add_child(slab)
-	for x in [-24.0, -12.0, 0.0, 12.0, 24.0]:
-		var curb := MeshInstance3D.new()
-		var cm := BoxMesh.new()
-		cm.size = Vector3(0.22, 0.1, 10.2)
-		curb.mesh = cm
-		curb.material_override = VisualTheme.lamp_metal().duplicate()
-		curb.position = Vector3(x, 0.06, -5)
-		hub_decor.add_child(curb)
-
-
-func _add_center_fountain() -> void:
-	var root := Node3D.new()
-	root.position = Vector3(0, 0, 1.5)
-	var base := MeshInstance3D.new()
-	var base_mesh := CylinderMesh.new()
-	base_mesh.height = 0.28
-	base_mesh.top_radius = 1.45
-	base_mesh.bottom_radius = 1.65
-	base_mesh.radial_segments = 16
-	base.mesh = base_mesh
-	base.position = Vector3(0, 0.14, 0)
-	base.material_override = VisualTheme.hub_plaza_stone()
-	var bowl := MeshInstance3D.new()
-	var bowl_mesh := CylinderMesh.new()
-	bowl_mesh.height = 0.18
-	bowl_mesh.top_radius = 1.05
-	bowl_mesh.bottom_radius = 1.2
-	bowl_mesh.radial_segments = 16
-	bowl.mesh = bowl_mesh
-	bowl.position = Vector3(0, 0.34, 0)
-	bowl.material_override = VisualTheme.hub_fountain_water()
-	var spout := MeshInstance3D.new()
-	var spout_mesh := CylinderMesh.new()
-	spout_mesh.height = 0.55
-	spout_mesh.top_radius = 0.08
-	spout_mesh.bottom_radius = 0.14
-	spout_mesh.radial_segments = 8
-	spout.mesh = spout_mesh
-	spout.position = Vector3(0, 0.58, 0)
-	spout.material_override = VisualTheme.lamp_metal()
-	root.add_child(base)
-	root.add_child(bowl)
-	root.add_child(spout)
-	hub_decor.add_child(root)
-
-
-func _spawn_grass_tufts() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 44291
-	var mat := VisualTheme.hub_grass_tuft()
-	for _i in range(42):
-		var x := rng.randf_range(-34.0, 34.0)
-		var z := rng.randf_range(-30.0, 34.0)
-		if absf(x) < 5.2 and z > -30.0:
-			continue
-		var tuft := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		var scale := rng.randf_range(0.35, 0.72)
-		cone.height = 0.22 * scale
-		cone.top_radius = 0.01
-		cone.bottom_radius = 0.24 * scale
-		cone.radial_segments = 5
-		tuft.mesh = cone
-		tuft.material_override = mat
-		tuft.position = Vector3(x, 0.08, z)
-		tuft.rotation_degrees.y = rng.randf_range(0.0, 360.0)
-		hub_decor.add_child(tuft)
-
-
-func _spawn_props_along_road() -> void:
-	var lamp_z := [-18.0, -9.0, 12.0, 28.0]
-	for z in lamp_z:
-		_add_lamp(Vector3(-3.2, 0, z))
-		_add_lamp(Vector3(3.2, 0, z))
-	for x in [-18.0, 0.0, 18.0]:
-		_add_bench_marker(Vector3(x, 0, 2.5))
-
-
-func _add_lamp(base: Vector3) -> void:
-	var root := Node3D.new()
-	root.position = base + Vector3(0, 0.05, 0)
-	var pole := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.height = 2.6
-	pm.top_radius = 0.06
-	pm.bottom_radius = 0.08
-	pm.radial_segments = 8
-	pole.mesh = pm
-	pole.position = Vector3(0, 1.3, 0)
-	pole.material_override = VisualTheme.lamp_metal()
-	var arm := MeshInstance3D.new()
-	var am := BoxMesh.new()
-	am.size = Vector3(0.9, 0.06, 0.06)
-	arm.mesh = am
-	arm.position = Vector3(0.42, 2.42, 0)
-	arm.material_override = VisualTheme.lamp_metal()
-	var bulb := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.16
-	sm.height = 0.32
-	sm.radial_segments = 10
-	bulb.mesh = sm
-	bulb.position = Vector3(0.82, 2.42, 0)
-	bulb.material_override = VisualTheme.lamp_glass()
-	root.add_child(pole)
-	root.add_child(arm)
-	root.add_child(bulb)
-	hub_decor.add_child(root)
-
-
-func _add_bench_marker(pos: Vector3) -> void:
-	var seat := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.4, 0.12, 0.45)
-	seat.mesh = bm
-	seat.material_override = VisualTheme.board_frame_wood().duplicate()
-	seat.position = pos + Vector3(0, 0.12, 0)
-	hub_decor.add_child(seat)
-
-
-func _add_plaza_bollards() -> void:
-	## Small metal cylinders — cheap silhouettes for screenshots (no new assets).
-	var spots := [
-		Vector3(-18, 0, 6), Vector3(18, 0, 6), Vector3(-18, 0, -16), Vector3(18, 0, -16),
-		Vector3(0, 0, -14), Vector3(-10, 0, 12), Vector3(10, 0, 12),
-	]
-	for p in spots:
-		var m := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.height = 0.52
-		cm.top_radius = 0.13
-		cm.bottom_radius = 0.15
-		cm.radial_segments = 8
-		m.mesh = cm
-		m.position = p + Vector3(0, 0.26, 0)
-		m.material_override = VisualTheme.lamp_metal().duplicate()
-		hub_decor.add_child(m)
-
-
 func _spawn_trees_scattered() -> void:
 	var spots := [
 		Vector3(-22, 0, 8), Vector3(20, 0, 10), Vector3(-14, 0, 18),
 		Vector3(16, 0, -18), Vector3(-26, 0, -12), Vector3(24, 0, -8),
+		Vector3(-22, 0, -11), Vector3(-12, 0, -15), Vector3(1, 0, -12),
+		Vector3(20, 0, -12), Vector3(-29, 0, 1), Vector3(22, 0, 3),
 	]
 	for p in spots:
 		_add_low_poly_tree(p)
@@ -388,9 +219,15 @@ func _add_low_poly_tree(base: Vector3) -> void:
 
 
 func _on_unlock(highest: int) -> void:
-	for c in buildings_root.get_children():
-		if c is BuildingEntrance:
-			(c as BuildingEntrance).refresh_lock(highest)
+	for door in _doors:
+		door.refresh_lock(highest)
+	for i in _route.size():
+		var powered := i == 0 or GameManager.is_building_cleared(floori((i - 1) / float(LAMPS_PER_BLOCK)))
+		_route[i].set_power(1.0 if powered else 0.0)
+	var destination := "City restored" if GameManager.all_buildings_cleared() else "Next: " + _doors[highest].difficulty_name
+	top_hint_label.text = "%d/%d restored   ·   %s   ·   E: Enter   ·   Esc: Pause" % [
+			GameManager.buildings_cleared_count(), _doors.size(), destination]
+	_refresh_prompt()
 
 
 func building_entrance_overlap(which: BuildingEntrance, inside: bool) -> void:

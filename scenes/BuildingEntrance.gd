@@ -59,6 +59,11 @@ func _process(_delta: float) -> void:
 			mat.emission_energy_multiplier = 0.04 + 0.03 * pulse
 
 
+## Optional presentation for a first-time clear when the player returns to the plaza.
+func celebrate_restoration() -> void:
+	pass
+
+
 func refresh_lock(highest_unlocked: int) -> void:
 	var open := building_index <= highest_unlocked
 	var accent_color := VisualTheme.accent_for_building_index(building_index)

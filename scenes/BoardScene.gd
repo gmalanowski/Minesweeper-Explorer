@@ -721,11 +721,13 @@ func _scan_warehouse() -> void:
 	if cell.x < 0:
 		hud.show_message("No covered, unflagged safe tile to scan.", 2.0)
 		return
+	if not GameManager.spend_warehouse_scan():
+		hud.show_message("Could not save scanner use. Try again.", 2.5)
+		return
 	_scan_cell = cell
 	var tile := _cells[cell.x][cell.y] as Tile
 	_scan_marker.global_position = tile.global_position + Vector3.UP * 0.047
 	_scan_marker.show()
-	GameManager.warehouse_scan_available = false
 	hud.set_scanner(true, false)
 	hud.show_message("Scan complete. Left-click the bracketed safe tile.", 3.0)
 

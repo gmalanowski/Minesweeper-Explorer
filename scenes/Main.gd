@@ -19,6 +19,9 @@ const STAR_COUNT := 72
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var saved := GameManager.has_checkpoint()
+	%BtnPlay.text = "CONTINUE" if saved else "PLAY"
+	%BtnNew.visible = saved
 	_build_background_silhouette()
 	_build_sky_stars()
 	_refit_main_layout()
@@ -120,8 +123,18 @@ func _animate_stars() -> void:
 func _on_play_pressed() -> void:
 	if is_instance_valid(PrototypeAudio):
 		PrototypeAudio.play_ui_click()
-	GameManager.reset_game()
-	await GameManager.return_to_city()
+	if GameManager.has_checkpoint():
+		await GameManager.resume_campaign()
+	else:
+		await _start_new_campaign()
+
+
+func _start_new_campaign() -> void:
+	if GameManager.start_new_campaign():
+		await GameManager.return_to_city()
+	else:
+		$SaveError.popup_centered()
+
 
 
 func _on_options_pressed() -> void:

@@ -34,6 +34,9 @@ signal unlock_changed(highest_unlocked_building: int)
 const STARTING_LIVES: int = 3
 const BUILDING_COUNT: int = 5
 
+const CAMPAIGN_PATH := "user://campaign.save"
+var _checkpoint: Dictionary = {}
+
 ## Autoload name used in code: GameManager.score, GameManager.lives, etc.
 var score: int = 0
 var lives: int = STARTING_LIVES
@@ -82,6 +85,7 @@ var _state_before_pause: GameState = GameState.CITY
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_checkpoint = _read_checkpoint()
 
 
 func _process(delta: float) -> void:
@@ -125,6 +129,96 @@ func reset_game() -> void:
 	_emit_all_stats()
 	_set_state(GameState.CITY)
 	unlock_changed.emit(highest_unlocked_building_index)
+
+
+func has_checkpoint() -> bool:
+	return not _checkpoint.is_empty()
+
+
+func start_new_campaign() -> bool:
+	# Commit the new slot before discarding an existing run.
+	var initial := _campaign_data(0, STARTING_LIVES, 0, false, false, false, 0.0)
+	if not _write_checkpoint(initial):
+		return false
+	reset_game()
+	return true
+
+
+func resume_campaign() -> void:
+	if not has_checkpoint():
+		return
+	reset_game()
+	score = _checkpoint.score
+	lives = _checkpoint.lives
+	buildings_cleared_mask = _checkpoint.cleared
+	highest_unlocked_building_index = mini(buildings_cleared_count(), BUILDING_COUNT - 1)
+	tutorial_completed = _checkpoint.tutorial
+	warehouse_scan_available = _checkpoint.scanner
+	run_life_lost = _checkpoint.life_lost
+	run_elapsed_sec = _checkpoint.elapsed
+	_emit_all_stats()
+	unlock_changed.emit(highest_unlocked_building_index)
+	await return_to_city()
+
+
+func spend_warehouse_scan() -> bool:
+	if not warehouse_scan_available:
+		return false
+	# Keep score, time and lives at the last completed building.
+	if has_checkpoint():
+		var updated := _checkpoint.duplicate()
+		updated.scanner = false
+		if not _write_checkpoint(updated):
+			return false
+	warehouse_scan_available = false
+	return true
+
+
+func _campaign_data(points: int, hearts: int, cleared: int, tutorial: bool, scanner: bool,
+		life_lost: bool, elapsed: float) -> Dictionary:
+	return {"version": 1, "score": points, "lives": hearts, "cleared": cleared,
+			"tutorial": tutorial, "scanner": scanner, "life_lost": life_lost, "elapsed": elapsed}
+
+
+func _write_checkpoint(data: Dictionary) -> bool:
+	var temp := CAMPAIGN_PATH + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file == null or not file.store_var(data):
+		push_warning("Could not write campaign checkpoint.")
+		return false
+	file.flush()
+	var err := file.get_error()
+	file.close()
+	if err == OK:
+		err = DirAccess.rename_absolute(temp, CAMPAIGN_PATH)
+	if err != OK:
+		push_warning("Could not replace campaign checkpoint: " + error_string(err))
+		return false
+	_checkpoint = data
+	return true
+
+
+func _read_checkpoint() -> Dictionary:
+	var file := FileAccess.open(CAMPAIGN_PATH, FileAccess.READ)
+	if file == null or file.get_length() < 8 or file.get_length() > 4096:
+		return {}
+	var data: Variant = file.get_var(false)
+	if not data is Dictionary or data.get("version") != 1:
+		return {}
+	for key in ["score", "lives", "cleared"]:
+		if not data.get(key) is int:
+			return {}
+	for key in ["tutorial", "scanner", "life_lost"]:
+		if not data.get(key) is bool:
+			return {}
+	if not data.get("elapsed") is float or not is_finite(data.elapsed) or data.elapsed < 0.0:
+		return {}
+	var cleared: int = data.cleared
+	if cleared < 0 or cleared >= (1 << BUILDING_COUNT) or (cleared & (cleared + 1)) != 0:
+		return {}
+	if data.lives < 1 or data.lives > STARTING_LIVES or (data.scanner and (cleared & 4) == 0):
+		return {}
+	return data
 
 
 ## Same as reset_game(), then unlock buildings 0..max_building_index (presentation / debug helper).
@@ -333,6 +427,10 @@ func notify_building_cleared(building_index: int) -> void:
 	if building_index == highest_unlocked_building_index and highest_unlocked_building_index < BUILDING_COUNT - 1:
 		highest_unlocked_building_index += 1
 		unlock_changed.emit(highest_unlocked_building_index)
+
+	if has_checkpoint():
+		_write_checkpoint(_campaign_data(score, lives, buildings_cleared_mask, tutorial_completed,
+				warehouse_scan_available, run_life_lost, run_elapsed_sec))
 
 
 func is_building_enterable(building_index: int) -> bool:

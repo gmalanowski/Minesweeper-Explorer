@@ -282,7 +282,21 @@ theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBox_primary_button")
 theme_override_styles/hover = SubResource("StyleBox_primary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_primary_button")
+unique_name_in_owner = true
 text = "PLAY"
+
+[node name="BtnNew" type="Button" parent="CanvasLayerUI/MenuStack/MenuDock/Margin/ButtonStack"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBox_button")
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/pressed = SubResource("StyleBox_button")
+unique_name_in_owner = true
+visible = false
+text = "NEW GAME"
 
 [node name="BtnOptions" type="Button" parent="CanvasLayerUI/MenuStack/MenuDock/Margin/ButtonStack"]
 custom_minimum_size = Vector2(0, 50)
@@ -313,6 +327,18 @@ visible = false
 [node name="OptionsMenu" parent="CanvasLayerOptions" instance=ExtResource("2_opt")]
 visible = false
 
+[node name="ConfirmNew" type="ConfirmationDialog" parent="."]
+title = "Start a new campaign?"
+dialog_text = "Starting over will replace your saved campaign."
+ok_button_text = "Start over"
+exclusive = true
+
+[node name="SaveError" type="AcceptDialog" parent="."]
+title = "Could not save campaign"
+dialog_text = "Check your available disk space and try again."
+
+[connection signal="pressed" from="CanvasLayerUI/MenuStack/MenuDock/Margin/ButtonStack/BtnNew" to="ConfirmNew" method="popup_centered"]
+[connection signal="confirmed" from="ConfirmNew" to="." method="_start_new_campaign"]
 [connection signal="pressed" from="CanvasLayerUI/MenuStack/MenuDock/Margin/ButtonStack/BtnPlay" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/MenuStack/MenuDock/Margin/ButtonStack/BtnOptions" to="." method="_on_options_pressed"]
 [connection signal="pressed" from="CanvasLayerUI/MenuStack/MenuDock/Margin/ButtonStack/BtnQuit" to="." method="_on_quit_pressed"]

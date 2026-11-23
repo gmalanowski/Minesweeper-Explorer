@@ -68,10 +68,19 @@ func show_flag_limit() -> void:
 	show_message(FLAG_LIMIT_MESSAGE, 2.6)
 
 
-func set_scanner(enabled: bool, charged: bool) -> void:
-	var label: Label = _controls.get_node("ScannerKey")
-	label.visible = enabled
-	label.text = "G  Scan (%d)" % int(charged)
+func set_booster(kind: GameManager.Booster) -> void:
+	var label: Label = _controls.get_node("BoosterStatus")
+	label.visible = kind != GameManager.Booster.NONE
+	if not label.visible:
+		return
+	var scanner := kind == GameManager.Booster.SCANNER
+	match GameManager.booster_state(kind):
+		GameManager.Charge.HIDDEN:
+			label.text = "Empty tile: scanner" if scanner else "Empty tile: shield"
+		GameManager.Charge.READY:
+			label.text = "G  Scan (1)" if scanner else "Shield armed (1)"
+		GameManager.Charge.SPENT:
+			label.text = "Scanner spent" if scanner else "Shield spent"
 
 
 func set_hints(h: int) -> void:

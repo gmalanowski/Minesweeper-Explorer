@@ -42,6 +42,7 @@ var _board_camera_pitch := HOME_PITCH
 var _board_camera_zoom := 1.0
 var _lesson_center := BOARD_CENTER
 var _lesson_focus := 0.0
+var _cache_badge: Sprite3D
 var _scan_cell := Vector2i(-1, -1)
 @onready var _scan_marker: MeshInstance3D = $ScanMarker
 var _guide_motion: Tween
@@ -87,6 +88,10 @@ func _ready() -> void:
 		_board = TutorialBoard.new()
 	else:
 		_board = BoardManager.new()
+	_board.booster_kind = GameManager.booster_for_building(_building_index)
+	_board.booster_found.connect(_on_booster_found)
+	_board.shield_absorbed.connect(_on_shield_absorbed)
+	_board.booster_save_failed.connect(_on_booster_save_failed)
 	_board.setup(_w, _h, _mine_total, _rng)
 	_board.cell_changed.connect(_on_board_cell_changed)
 	_board.flag_limit_reached.connect(hud.show_flag_limit)
@@ -194,7 +199,7 @@ func _on_game_manager_state_changed(state: GameManager.GameState) -> void:
 func _bind_hud() -> void:
 	hud.bind_level(self, Vector2i(_w, _h), _mine_total)
 	hud.set_hints(_hints_left)
-	hud.set_scanner(_building_index == 3, GameManager.warehouse_scan_available)
+	hud.set_booster(_board.booster_kind)
 
 
 func _bind_overlay_buttons() -> void:
@@ -581,6 +586,32 @@ func _on_many_safe_tiles_revealed(count: int, origin: Vector2i) -> void:
 	_reveal_dust.emitting = true
 
 
+func _on_booster_found(at: Vector2i) -> void:
+	var scanner := _board.booster_kind == GameManager.Booster.SCANNER
+	_cache_badge = Sprite3D.new()
+	_cache_badge.texture = preload("res://scenes/boosters/scanner.svg") if scanner else preload("res://scenes/boosters/shield.svg")
+	_cache_badge.axis = Vector3.AXIS_Y
+	_cache_badge.pixel_size = 0.0041
+	_cache_badge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cells[at.x][at.y].add_child(_cache_badge)
+	_cache_badge.position.y = 0.050
+	var pop := _cache_badge.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop.tween_property(_cache_badge, "scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.35)
+	hud.set_booster(_board.booster_kind)
+	hud.show_message("Scanner found! Press G to locate a safe tile." if scanner else "Shield found! Your next mine hit is protected.", 3.0)
+	PrototypeAudio.play_enter_building()
+
+
+func _on_shield_absorbed(_at: Vector2i) -> void:
+	hud.set_booster(_board.booster_kind)
+	hud.show_message("Shield absorbed the blast. Keep exploring this board.", 3.2)
+	ScreenFade.flash_color(Color("#72dacc"), 0.23, 0.02, 0.18)
+
+
+func _on_booster_save_failed() -> void:
+	hud.show_message("Could not save this action. Check disk space and retry.", 3.5)
+
+
 func _on_mine_detonated(at: Vector2i) -> void:
 	_ui_state = LevelUiState.BLOCKED
 	GameManager.update_results_snapshot(_hints_left, _hints_total, _mine_total)
@@ -629,6 +660,8 @@ func _on_mine_continue_pressed() -> void:
 	GameManager.reset_level_timer()
 	_scan_marker.hide()
 	_scan_cell = Vector2i(-1, -1)
+	if is_instance_valid(_cache_badge):
+		_cache_badge.queue_free()
 	_board.reset_for_new_board_same_size()
 	_refresh_all_cells_visual()
 	_ui_state = LevelUiState.PLAYING
@@ -677,7 +710,7 @@ func _on_board_level_solved() -> void:
 		GameManager.game_over("All buildings cleared.", true)
 	else:
 		if is_instance_valid(hud) and hud.has_method(&"show_message"):
-			hud.show_message("Office cleared. Warehouse scanner unlocked!" if _building_index == 2 and GameManager.warehouse_scan_available else "Building cleared. Opening summary…", 2.45)
+			hud.show_message("Building cleared. Opening summary…", 2.45)
 		if is_instance_valid(PrototypeAudio):
 			PrototypeAudio.play_level_cleared()
 		await get_tree().create_timer(2.35, true).timeout
@@ -713,7 +746,10 @@ func _spawn_board_shell() -> void:
 
 
 func _scan_warehouse() -> void:
-	if not GameManager.warehouse_scan_available:
+	if GameManager.scanner_state == GameManager.Charge.HIDDEN:
+		hud.show_message("Look for the scanner on an empty tile.", 2.4)
+		return
+	if GameManager.scanner_state == GameManager.Charge.SPENT:
 		hud.show_message("No scan charges left.", 2.0)
 		return
 	if not _board.mines_are_planted():
@@ -723,14 +759,14 @@ func _scan_warehouse() -> void:
 	if cell.x < 0:
 		hud.show_message("No covered, unflagged safe tile to scan.", 2.0)
 		return
-	if not GameManager.spend_warehouse_scan():
+	if not GameManager.advance_booster(GameManager.Booster.SCANNER, GameManager.Charge.READY):
 		hud.show_message("Could not save scanner use. Try again.", 2.5)
 		return
 	_scan_cell = cell
 	var tile := _cells[cell.x][cell.y] as Tile
 	_scan_marker.global_position = tile.global_position + Vector3.UP * 0.047
 	_scan_marker.show()
-	hud.set_scanner(true, false)
+	hud.set_booster(_board.booster_kind)
 	hud.show_message("Scan complete. Left-click the bracketed safe tile.", 3.0)
 
 

@@ -59,7 +59,10 @@ var pending_custom_level: Dictionary = {}
 var buildings_cleared_mask: int = 0
 ## First clear to celebrate on the next city visit. Resuming a save shows the settled city.
 var pending_city_restoration := -1
-var warehouse_scan_available := false
+enum Booster { NONE, SCANNER, SHIELD }
+enum Charge { HIDDEN, READY, SPENT }
+var scanner_state := Charge.HIDDEN
+var shield_state := Charge.HIDDEN
 var tutorial_completed: bool = false
 ## Highest building index the player may enter (0 .. BUILDING_COUNT-1).
 var highest_unlocked_building_index: int = 0
@@ -113,7 +116,8 @@ func reset_game() -> void:
 	run_elapsed_sec = 0.0
 	pending_building_index = 0
 	pending_custom_level.clear()
-	warehouse_scan_available = false
+	scanner_state = Charge.HIDDEN
+	shield_state = Charge.HIDDEN
 	buildings_cleared_mask = 0
 	tutorial_completed = false
 	highest_unlocked_building_index = 0
@@ -140,7 +144,7 @@ func has_checkpoint() -> bool:
 
 func start_new_campaign() -> bool:
 	# Commit the new slot before discarding an existing run.
-	var initial := _campaign_data(0, STARTING_LIVES, 0, false, false, false, 0.0)
+	var initial := _campaign_data(0, STARTING_LIVES, 0, false, false, 0.0)
 	if not _write_checkpoint(initial):
 		return false
 	reset_game()
@@ -156,7 +160,8 @@ func resume_campaign() -> void:
 	buildings_cleared_mask = _checkpoint.cleared
 	highest_unlocked_building_index = mini(buildings_cleared_count(), BUILDING_COUNT - 1)
 	tutorial_completed = _checkpoint.tutorial
-	warehouse_scan_available = _checkpoint.scanner
+	scanner_state = _checkpoint.scanner
+	shield_state = _checkpoint.shield
 	run_life_lost = _checkpoint.life_lost
 	run_elapsed_sec = _checkpoint.elapsed
 	_emit_all_stats()
@@ -164,23 +169,39 @@ func resume_campaign() -> void:
 	await return_to_city()
 
 
-func spend_warehouse_scan() -> bool:
-	if not warehouse_scan_available:
+func booster_for_building(index: int) -> Booster:
+	match index:
+		3: return Booster.SCANNER
+		4: return Booster.SHIELD
+		_: return Booster.NONE
+
+
+func booster_state(kind: Booster) -> Charge:
+	return scanner_state if kind == Booster.SCANNER else shield_state
+
+
+func advance_booster(kind: Booster, expected: Charge) -> bool:
+	if kind == Booster.NONE or expected == Charge.SPENT or booster_state(kind) != expected:
 		return false
-	# Keep score, time and lives at the last completed building.
+	var next := Charge.READY if expected == Charge.HIDDEN else Charge.SPENT
 	if has_checkpoint():
+		# The rest of a mid-board campaign checkpoint stays at the last cleared building.
 		var updated := _checkpoint.duplicate()
-		updated.scanner = false
+		updated["scanner" if kind == Booster.SCANNER else "shield"] = next
 		if not _write_checkpoint(updated):
 			return false
-	warehouse_scan_available = false
+	if kind == Booster.SCANNER:
+		scanner_state = next
+	else:
+		shield_state = next
 	return true
 
 
-func _campaign_data(points: int, hearts: int, cleared: int, tutorial: bool, scanner: bool,
+func _campaign_data(points: int, hearts: int, cleared: int, tutorial: bool,
 		life_lost: bool, elapsed: float) -> Dictionary:
-	return {"version": 1, "score": points, "lives": hearts, "cleared": cleared,
-			"tutorial": tutorial, "scanner": scanner, "life_lost": life_lost, "elapsed": elapsed}
+	return {"version": 2, "score": points, "lives": hearts, "cleared": cleared,
+			"tutorial": tutorial, "scanner": Charge.HIDDEN, "shield": Charge.HIDDEN,
+			"life_lost": life_lost, "elapsed": elapsed}
 
 
 func _write_checkpoint(data: Dictionary) -> bool:
@@ -206,12 +227,12 @@ func _read_checkpoint() -> Dictionary:
 	if file == null or file.get_length() < 8 or file.get_length() > 4096:
 		return {}
 	var data: Variant = file.get_var(false)
-	if not data is Dictionary or data.get("version") != 1:
+	if not data is Dictionary or data.get("version") not in [1, 2]:
 		return {}
 	for key in ["score", "lives", "cleared"]:
 		if not data.get(key) is int:
 			return {}
-	for key in ["tutorial", "scanner", "life_lost"]:
+	for key in ["tutorial", "life_lost"]:
 		if not data.get(key) is bool:
 			return {}
 	if not data.get("elapsed") is float or not is_finite(data.elapsed) or data.elapsed < 0.0:
@@ -219,8 +240,19 @@ func _read_checkpoint() -> Dictionary:
 	var cleared: int = data.cleared
 	if cleared < 0 or cleared >= (1 << BUILDING_COUNT) or (cleared & (cleared + 1)) != 0:
 		return {}
-	if data.lives < 1 or data.lives > STARTING_LIVES or (data.scanner and (cleared & 4) == 0):
+	if data.lives < 1 or data.lives > STARTING_LIVES:
 		return {}
+	if data.version == 1:
+		if not data.get("scanner") is bool or (data.scanner and (cleared & 4) == 0):
+			return {}
+		# An office reward was issued exactly once under the original rules.
+		var legacy_state := Charge.SPENT if (cleared & 4) != 0 else Charge.HIDDEN
+		data.scanner = Charge.READY if data.scanner else legacy_state
+		data.shield = Charge.HIDDEN
+		data.version = 2
+	for key in ["scanner", "shield"]:
+		if not data.get(key) is int or data[key] not in [Charge.HIDDEN, Charge.READY, Charge.SPENT]:
+			return {}
 	return data
 
 
@@ -228,7 +260,6 @@ func _read_checkpoint() -> Dictionary:
 func reset_game_with_unlock_up_to(max_building_index: int) -> void:
 	reset_game()
 	highest_unlocked_building_index = clampi(max_building_index, 0, BUILDING_COUNT - 1)
-	warehouse_scan_available = highest_unlocked_building_index >= 3
 	unlock_changed.emit(highest_unlocked_building_index)
 
 
@@ -426,16 +457,17 @@ func level_complete() -> void:
 func notify_building_cleared(building_index: int) -> void:
 	if not is_building_cleared(building_index):
 		pending_city_restoration = building_index
-		if building_index == 2:
-			warehouse_scan_available = true
 	buildings_cleared_mask |= (1 << building_index)
 	if building_index == highest_unlocked_building_index and highest_unlocked_building_index < BUILDING_COUNT - 1:
 		highest_unlocked_building_index += 1
 		unlock_changed.emit(highest_unlocked_building_index)
 
 	if has_checkpoint():
-		_write_checkpoint(_campaign_data(score, lives, buildings_cleared_mask, tutorial_completed,
-				warehouse_scan_available, run_life_lost, run_elapsed_sec))
+		var checkpoint := _campaign_data(score, lives, buildings_cleared_mask, tutorial_completed,
+				run_life_lost, run_elapsed_sec)
+		checkpoint.scanner = scanner_state
+		checkpoint.shield = shield_state
+		_write_checkpoint(checkpoint)
 
 
 func is_building_cleared(building_index: int) -> bool:

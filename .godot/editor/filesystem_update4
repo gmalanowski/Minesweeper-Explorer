@@ -1,0 +1,4 @@
+res://autoload/GameManager.gd
+res://scenes/BuildingEntrance.gd
+res://scenes/CivicEntrance.gd
+res://scripts/VisualTheme.gd

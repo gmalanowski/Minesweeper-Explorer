@@ -1,6 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://hud_scene_01"]
+[gd_scene load_steps=5 format=3 uid="uid://hud_scene_01"]
 
 [ext_resource type="Script" path="res://scenes/HUD.gd" id="1_hud"]
+
+[ext_resource type="Texture2D" path="res://scenes/boosters/robot.svg" id="robot"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_sidebar"]
 bg_color = Color(0.048, 0.071, 0.09, 0.96)
@@ -149,6 +151,28 @@ theme_override_colors/font_color = Color(1, 0.84, 0.54, 1)
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 2
 
+[node name="Equipment" type="HBoxContainer" parent="LeftDock/Margin/Stack"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="RobotIcon" type="TextureRect" parent="LeftDock/Margin/Stack/Equipment"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("robot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BoosterStatus" type="Label" parent="LeftDock/Margin/Stack/Equipment"]
+size_flags_horizontal = 3
+unique_name_in_owner = true
+autowrap_mode = 3
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.94, 0.87, 1)
+theme_override_font_sizes/font_size = 16
+
 [node name="BottomBar" type="PanelContainer" parent="."]
 layout_mode = 1
 anchor_top = 1.0
@@ -207,13 +231,6 @@ text = "R  Fit board"
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "H  Hint"
-
-[node name="BoosterStatus" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.94, 0.87, 1)
-theme_override_font_sizes/font_size = 16
-text = "G  Scan (1)"
 
 [node name="EscKey" type="Label" parent="BottomBar/BottomMargin/PromptRow"]
 layout_mode = 2

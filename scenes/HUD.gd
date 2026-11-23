@@ -69,18 +69,27 @@ func show_flag_limit() -> void:
 
 
 func set_booster(kind: GameManager.Booster) -> void:
-	var label: Label = _controls.get_node("BoosterStatus")
-	label.visible = kind != GameManager.Booster.NONE
-	if not label.visible:
+	var label: Label = %BoosterStatus
+	%Equipment.visible = kind != GameManager.Booster.NONE
+	%RobotIcon.visible = kind == GameManager.Booster.SCANNER and GameManager.scans_left >= 0
+	%RobotIcon.modulate = Color.DIM_GRAY if GameManager.robot_moves == 0 else Color.WHITE
+	if not %Equipment.visible:
 		return
-	var scanner := kind == GameManager.Booster.SCANNER
-	match GameManager.booster_state(kind):
-		GameManager.Charge.HIDDEN:
-			label.text = "Empty tile: scanner" if scanner else "Empty tile: shield"
-		GameManager.Charge.READY:
-			label.text = "G  Scan (1)" if scanner else "Shield armed (1)"
-		GameManager.Charge.SPENT:
-			label.text = "Scanner spent" if scanner else "Shield spent"
+	if kind == GameManager.Booster.SCANNER:
+		if GameManager.scans_left == GameManager.KIT_HIDDEN:
+			label.text = "Supply kit hidden near your first reveal"
+			return
+		var robot := "B  Deploy robot"
+		if GameManager.robot_moves > 0:
+			robot = "Robot: %d / %d" % [GameManager.robot_moves, GameManager.ROBOT_RANGE]
+		elif GameManager.robot_moves == 0:
+			robot = "Robot spent"
+		label.text = "G  Scan (%d)\n%s" % [GameManager.scans_left, robot]
+		return
+	match GameManager.shield_state:
+		GameManager.Charge.HIDDEN: label.text = "Empty tile: shield"
+		GameManager.Charge.READY: label.text = "Shield armed (1)"
+		GameManager.Charge.SPENT: label.text = "Shield spent"
 
 
 func set_hints(h: int) -> void:

@@ -29,15 +29,15 @@ func begin_lesson() -> void:
 	_advance(Step.REVEAL_CORNER)
 
 
-func reveal_cell(x: int, y: int) -> void:
+func reveal_cell(x: int, y: int, manual := true) -> void:
 	var pos := Vector2i(x, y)
 	if step == Step.FREE_PLAY:
-		super.reveal_cell(x, y)
+		super.reveal_cell(x, y, manual)
 	elif step == Step.REVEAL_CORNER and pos == CORNER:
-		super.reveal_cell(x, y)
+		super.reveal_cell(x, y, manual)
 		_advance(Step.FLAG_MINE)
 	elif step == Step.FIND_SAFE and pos in SAFE_CHOICES:
-		super.reveal_cell(x, y)
+		super.reveal_cell(x, y, manual)
 		_advance(Step.FREE_PLAY)
 	else:
 		prompt_requested.emit(step, true)

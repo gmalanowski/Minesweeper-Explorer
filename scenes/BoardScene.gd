@@ -90,6 +90,7 @@ func _ready() -> void:
 		_board = BoardManager.new()
 	_board.booster_kind = GameManager.booster_for_building(_building_index)
 	_board.booster_found.connect(_on_booster_found)
+	_board.robot_moved.connect(_on_robot_moved)
 	_board.shield_absorbed.connect(_on_shield_absorbed)
 	_board.booster_save_failed.connect(_on_booster_save_failed)
 	_board.setup(_w, _h, _mine_total, _rng)
@@ -246,6 +247,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 	elif event.is_action_pressed(&"warehouse_scan") and _building_index == 3:
 		_scan_warehouse()
+		_mark_input_handled()
+	elif event.is_action_pressed(&"deploy_robot") and _building_index == 3:
+		_deploy_robot()
 		_mark_input_handled()
 	elif event.is_action_pressed(&"hint_request"):
 		_try_use_hint()
@@ -598,7 +602,7 @@ func _on_booster_found(at: Vector2i) -> void:
 	var pop := _cache_badge.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	pop.tween_property(_cache_badge, "scale", Vector3.ONE, 0.3).from(Vector3.ONE * 0.35)
 	hud.set_booster(_board.booster_kind)
-	hud.show_message("Scanner found! Press G to locate a safe tile." if scanner else "Shield found! Your next mine hit is protected.", 3.0)
+	hud.show_message("Supply kit found! G scans a tile. B deploys your sapper robot for 3 reveals." if scanner else "Shield found! Your next mine hit is protected.", 3.0)
 	PrototypeAudio.play_enter_building()
 
 
@@ -745,6 +749,29 @@ func _spawn_board_shell() -> void:
 		_cells.append(ncol)
 
 
+func _deploy_robot() -> void:
+	if GameManager.scans_left == GameManager.KIT_HIDDEN:
+		hud.show_message("Look for a supply kit near your first reveal.", 2.4)
+	elif GameManager.robot_moves > 0:
+		hud.show_message("Robot already deployed. Choose a covered tile.", 2.4)
+	elif GameManager.robot_moves == 0:
+		hud.show_message("Robot unavailable for the rest of this campaign.", 2.4)
+	elif GameManager.deploy_robot():
+		hud.set_booster(_board.booster_kind)
+		hud.show_message("Robot deployed. Your next 3 manual reveals are protected.", 3.0)
+	else:
+		_on_booster_save_failed()
+
+
+func _on_robot_moved(hit_mine: bool) -> void:
+	hud.set_booster(_board.booster_kind)
+	if hit_mine:
+		hud.show_message("Robot destroyed. You kept your life and this board.", 3.0)
+		ScreenFade.flash_color(Color("#ecac60"), 0.23, 0.02, 0.18)
+	elif GameManager.robot_moves == 0:
+		hud.show_message("Robot battery empty. Your next reveal is unprotected.", 3.0)
+
+
 func _scan_warehouse() -> void:
 	if GameManager.scanner_state == GameManager.Charge.HIDDEN:
 		hud.show_message("Look for the scanner on an empty tile.", 2.4)
@@ -754,6 +781,9 @@ func _scan_warehouse() -> void:
 		return
 	if not _board.mines_are_planted():
 		hud.show_message("Reveal your first tile before scanning.", 2.0)
+		return
+	if _scan_cell.x >= 0:
+		hud.show_message("Reveal the marked safe tile before scanning again.", 2.6)
 		return
 	var cell := _board.random_hidden_safe_cell()
 	if cell.x < 0:

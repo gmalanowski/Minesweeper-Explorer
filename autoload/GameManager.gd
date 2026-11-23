@@ -61,7 +61,18 @@ var buildings_cleared_mask: int = 0
 var pending_city_restoration := -1
 enum Booster { NONE, SCANNER, SHIELD }
 enum Charge { HIDDEN, READY, SPENT }
-var scanner_state := Charge.HIDDEN
+const SCAN_CAPACITY := 3
+const ROBOT_RANGE := 3
+const KIT_HIDDEN := -1
+const ROBOT_PACKED := -1
+# Scans: -1 until the kit is found. Robot: -1 packed, 0 used, 1..3 active.
+var scans_left := KIT_HIDDEN
+var robot_moves := ROBOT_PACKED
+var scanner_state: Charge:
+	get:
+		if scans_left == KIT_HIDDEN:
+			return Charge.HIDDEN
+		return Charge.READY if scans_left > 0 else Charge.SPENT
 var shield_state := Charge.HIDDEN
 var tutorial_completed: bool = false
 ## Highest building index the player may enter (0 .. BUILDING_COUNT-1).
@@ -116,7 +127,8 @@ func reset_game() -> void:
 	run_elapsed_sec = 0.0
 	pending_building_index = 0
 	pending_custom_level.clear()
-	scanner_state = Charge.HIDDEN
+	scans_left = KIT_HIDDEN
+	robot_moves = ROBOT_PACKED
 	shield_state = Charge.HIDDEN
 	buildings_cleared_mask = 0
 	tutorial_completed = false
@@ -160,7 +172,8 @@ func resume_campaign() -> void:
 	buildings_cleared_mask = _checkpoint.cleared
 	highest_unlocked_building_index = mini(buildings_cleared_count(), BUILDING_COUNT - 1)
 	tutorial_completed = _checkpoint.tutorial
-	scanner_state = _checkpoint.scanner
+	scans_left = _checkpoint.scans
+	robot_moves = _checkpoint.robot
 	shield_state = _checkpoint.shield
 	run_life_lost = _checkpoint.life_lost
 	run_elapsed_sec = _checkpoint.elapsed
@@ -183,24 +196,44 @@ func booster_state(kind: Booster) -> Charge:
 func advance_booster(kind: Booster, expected: Charge) -> bool:
 	if kind == Booster.NONE or expected == Charge.SPENT or booster_state(kind) != expected:
 		return false
+	if kind == Booster.SCANNER:
+		var charges := SCAN_CAPACITY if expected == Charge.HIDDEN else scans_left - 1
+		return _save_equipment(charges, robot_moves, shield_state)
 	var next := Charge.READY if expected == Charge.HIDDEN else Charge.SPENT
+	return _save_equipment(scans_left, robot_moves, next)
+
+
+func deploy_robot() -> bool:
+	if scans_left == KIT_HIDDEN or robot_moves != ROBOT_PACKED:
+		return false
+	return _save_equipment(scans_left, ROBOT_RANGE, shield_state)
+
+
+func use_robot_move(hit_mine: bool) -> bool:
+	if robot_moves <= 0:
+		return false
+	return _save_equipment(scans_left, 0 if hit_mine else robot_moves - 1, shield_state)
+
+
+func _save_equipment(scans: int, moves: int, shield: Charge) -> bool:
 	if has_checkpoint():
-		# The rest of a mid-board campaign checkpoint stays at the last cleared building.
+		# Inventory changes immediately. Other stats stay at the last building checkpoint.
 		var updated := _checkpoint.duplicate()
-		updated["scanner" if kind == Booster.SCANNER else "shield"] = next
+		updated.scans = scans
+		updated.robot = moves
+		updated.shield = shield
 		if not _write_checkpoint(updated):
 			return false
-	if kind == Booster.SCANNER:
-		scanner_state = next
-	else:
-		shield_state = next
+	scans_left = scans
+	robot_moves = moves
+	shield_state = shield
 	return true
 
 
 func _campaign_data(points: int, hearts: int, cleared: int, tutorial: bool,
 		life_lost: bool, elapsed: float) -> Dictionary:
-	return {"version": 2, "score": points, "lives": hearts, "cleared": cleared,
-			"tutorial": tutorial, "scanner": Charge.HIDDEN, "shield": Charge.HIDDEN,
+	return {"version": 3, "score": points, "lives": hearts, "cleared": cleared,
+			"tutorial": tutorial, "scans": KIT_HIDDEN, "robot": ROBOT_PACKED, "shield": Charge.HIDDEN,
 			"life_lost": life_lost, "elapsed": elapsed}
 
 
@@ -227,7 +260,7 @@ func _read_checkpoint() -> Dictionary:
 	if file == null or file.get_length() < 8 or file.get_length() > 4096:
 		return {}
 	var data: Variant = file.get_var(false)
-	if not data is Dictionary or data.get("version") not in [1, 2]:
+	if not data is Dictionary or data.get("version") not in [1, 2, 3]:
 		return {}
 	for key in ["score", "lives", "cleared"]:
 		if not data.get(key) is int:
@@ -250,9 +283,23 @@ func _read_checkpoint() -> Dictionary:
 		data.scanner = Charge.READY if data.scanner else legacy_state
 		data.shield = Charge.HIDDEN
 		data.version = 2
-	for key in ["scanner", "shield"]:
-		if not data.get(key) is int or data[key] not in [Charge.HIDDEN, Charge.READY, Charge.SPENT]:
+	if data.version == 2:
+		if not data.get("scanner") is int or data.scanner not in [Charge.HIDDEN, Charge.READY, Charge.SPENT]:
 			return {}
+		data.scans = KIT_HIDDEN
+		if data.scanner != Charge.HIDDEN:
+			data.scans = SCAN_CAPACITY - int(data.scanner == Charge.SPENT)
+		data.erase("scanner")
+		data.robot = ROBOT_PACKED
+		data.version = 3
+	if not data.get("shield") is int or data.shield not in [Charge.HIDDEN, Charge.READY, Charge.SPENT]:
+		return {}
+	if not data.get("scans") is int or data.scans < KIT_HIDDEN or data.scans > SCAN_CAPACITY:
+		return {}
+	if not data.get("robot") is int or data.robot < ROBOT_PACKED or data.robot > ROBOT_RANGE:
+		return {}
+	if data.scans == KIT_HIDDEN and data.robot != ROBOT_PACKED:
+		return {}
 	return data
 
 
@@ -465,7 +512,8 @@ func notify_building_cleared(building_index: int) -> void:
 	if has_checkpoint():
 		var checkpoint := _campaign_data(score, lives, buildings_cleared_mask, tutorial_completed,
 				run_life_lost, run_elapsed_sec)
-		checkpoint.scanner = scanner_state
+		checkpoint.scans = scans_left
+		checkpoint.robot = robot_moves
 		checkpoint.shield = shield_state
 		_write_checkpoint(checkpoint)
 

@@ -8,6 +8,7 @@ const SCORE_LEVEL_COMPLETE: int = 50
 
 signal cell_changed(x: int, y: int)
 signal booster_found(at: Vector2i)
+signal robot_moved(hit_mine: bool)
 signal shield_absorbed(at: Vector2i)
 signal booster_save_failed()
 signal flag_limit_reached()
@@ -68,7 +69,7 @@ func get_cell(x: int, y: int) -> Dictionary:
 
 
 ## Left click: reveal. Flagged and revealed cells are no-ops.
-func reveal_cell(x: int, y: int) -> void:
+func reveal_cell(x: int, y: int, manual := true) -> void:
 	if not _playing:
 		return
 	if not _in_bounds(x, y):
@@ -86,6 +87,15 @@ func reveal_cell(x: int, y: int) -> void:
 		_plant_mines(Rect2i(x, y, 1, 1), _mine_total, _reserve_cache(at))
 		_compute_adjacency()
 		_first_click = false
+	if manual and booster_kind == GameManager.Booster.SCANNER and GameManager.robot_moves > 0:
+		if not GameManager.use_robot_move(c.mine):
+			booster_save_failed.emit()
+			return
+		robot_moved.emit(c.mine)
+		if c.mine:
+			c.revealed = true
+			_emit_cell(x, y)
+			return
 	if c["mine"]:
 		if booster_kind == GameManager.Booster.SHIELD and GameManager.shield_state == GameManager.Charge.READY:
 			if not GameManager.advance_booster(booster_kind, GameManager.Charge.READY):
@@ -149,7 +159,7 @@ func reveal_random_safe_unrevealed() -> bool:
 	var pick := random_hidden_safe_cell()
 	if pick.x < 0:
 		return false
-	reveal_cell(pick.x, pick.y)
+	reveal_cell(pick.x, pick.y, false)
 	return true
 
 
@@ -192,12 +202,18 @@ func _reserve_cache(first: Vector2i) -> Rect2i:
 		return Rect2i()
 	var bounds := Rect2i(0, 0, width, height)
 	var candidates: Array[Vector2i] = []
+	var nearby: Array[Vector2i] = []
 	var safe_count := width * height - _mine_total
 	for x in width:
 		for y in height:
 			var area := Rect2i(x - 1, y - 1, 3, 3).intersection(bounds)
 			if area.get_area() + int(not area.has_point(first)) <= safe_count:
-				candidates.append(Vector2i(x, y))
+				var cell := Vector2i(x, y)
+				candidates.append(cell)
+				if booster_kind == GameManager.Booster.SCANNER and maxi(absi(x - first.x), absi(y - first.y)) <= 4:
+					nearby.append(cell)
+	if not nearby.is_empty():
+		candidates = nearby
 	if candidates.is_empty():
 		return Rect2i()
 	_cache_cell = candidates[_rng.randi_range(0, candidates.size() - 1)]

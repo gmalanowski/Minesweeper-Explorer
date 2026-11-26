@@ -1,0 +1,215 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scenes/office/OfficeDesk.gd" id="fit"]
+[ext_resource type="Shader" path="res://scenes/office/desk_surface.gdshader" id="surface"]
+
+[sub_resource type="ShaderMaterial" id="Worktop"]
+resource_local_to_scene = true
+shader = ExtResource("surface")
+shader_parameter/walnut = Color(0.6314, 0.4235, 0.2706, 1)
+shader_parameter/leather = Color(0.2157, 0.3059, 0.3961, 1)
+shader_parameter/ink = Color(0.8196, 0.7333, 0.549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.7686, 0.6078, 0.3765, 1)
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.2157, 0.2784, 0.2706, 1)
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.8824, 0.8157, 0.651, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ink"]
+albedo_color = Color(0.3294, 0.4902, 0.502, 1)
+
+[sub_resource type="StandardMaterial3D" id="Carton"]
+albedo_color = Color(0.7137, 0.5176, 0.3451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tape"]
+albedo_color = Color(0.8627, 0.7137, 0.549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ruby"]
+albedo_color = Color(0.6275, 0.3294, 0.2431, 1)
+
+[sub_resource type="BoxMesh" id="DesktopMesh"]
+resource_local_to_scene = true
+size = Vector3(8, 0.16, 5)
+
+[sub_resource type="BoxMesh" id="AtlasMesh"]
+size = Vector3(1.48, 0.055, 2)
+
+[sub_resource type="BoxMesh" id="Northing0Mesh"]
+size = Vector3(1.38, 0.008, 0.009)
+
+[sub_resource type="BoxMesh" id="Easting0Mesh"]
+size = Vector3(0.009, 0.008, 1.82)
+
+[sub_resource type="BoxMesh" id="Route0Mesh"]
+size = Vector3(0.036, 0.012, 0.36235)
+
+[sub_resource type="BoxMesh" id="Route1Mesh"]
+size = Vector3(0.036, 0.012, 0.30806)
+
+[sub_resource type="BoxMesh" id="Route2Mesh"]
+size = Vector3(0.036, 0.012, 0.38949)
+
+[sub_resource type="BoxMesh" id="Route3Mesh"]
+size = Vector3(0.036, 0.012, 0.37336)
+
+[sub_resource type="BoxMesh" id="Route4Mesh"]
+size = Vector3(0.036, 0.012, 0.54083)
+
+[sub_resource type="CylinderMesh" id="ChartRoll0Mesh"]
+top_radius = 0.072
+bottom_radius = 0.072
+height = 1.55
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="Dividers0Mesh"]
+size = Vector3(0.076, 0.11, 1.25)
+
+[sub_resource type="CylinderMesh" id="HingeMesh"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.14
+radial_segments = 32
+rings = 1
+
+[node name="AtlasTable" type="Node3D"]
+script = ExtResource("fit")
+
+[node name="Desktop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("DesktopMesh")
+material_override = SubResource("Worktop")
+
+[node name="Drawing" type="Node3D" parent="."]
+
+
+[node name="Instruments" type="Node3D" parent="."]
+
+
+[node name="Atlas" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.055, 0)
+mesh = SubResource("AtlasMesh")
+material_override = SubResource("Paper")
+
+[node name="Northing0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, -0.85)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Northing1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, -0.57)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Northing2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, -0.29)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Northing3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, -0.01)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Northing4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, 0.27)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Northing5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, 0.55)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Northing6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, 0.83)
+mesh = SubResource("Northing0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Easting0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.56, 0.09, 0)
+mesh = SubResource("Easting0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Easting1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.28, 0.09, 0)
+mesh = SubResource("Easting0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Easting2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("Easting0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Easting3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.28, 0.09, 0)
+mesh = SubResource("Easting0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Easting4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.56, 0.09, 0)
+mesh = SubResource("Easting0Mesh")
+material_override = SubResource("Ink")
+
+[node name="Route0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.36, 0.106, 0.505)
+rotation = Vector3(0, 2.05913, 0)
+mesh = SubResource("Route0Mesh")
+material_override = SubResource("Ruby")
+
+[node name="Route1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.05, 0.106, 0.455)
+rotation = Vector3(0, 1.34156, 0)
+mesh = SubResource("Route1Mesh")
+material_override = SubResource("Ruby")
+
+[node name="Route2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.195, 0.106, 0.32)
+rotation = Vector3(0, 2.632, 0)
+mesh = SubResource("Route2Mesh")
+material_override = SubResource("Ruby")
+
+[node name="Route3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.225, 0.106, -0.025)
+rotation = Vector3(0, -2.78596, 0)
+mesh = SubResource("Route3Mesh")
+material_override = SubResource("Ruby")
+
+[node name="Route4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.31, 0.106, -0.425)
+rotation = Vector3(0, 2.55359, 0)
+mesh = SubResource("Route4Mesh")
+material_override = SubResource("Ruby")
+
+[node name="ChartRoll0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.133, -0.95)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("ChartRoll0Mesh")
+material_override = SubResource("Paper")
+
+[node name="ChartRoll1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0, 0.133, 0.95)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("ChartRoll0Mesh")
+material_override = SubResource("Paper")
+
+[node name="Dividers0" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.15425, 0.1, -0.00017)
+rotation = Vector3(0, -0.26, 0)
+mesh = SubResource("Dividers0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Dividers1" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.15425, 0.1, -0.00017)
+rotation = Vector3(0, 0.26, 0)
+mesh = SubResource("Dividers0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Hinge" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.115, -0.55)
+mesh = SubResource("HingeMesh")
+material_override = SubResource("Metal")

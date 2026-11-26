@@ -1,0 +1,160 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scenes/office/OfficeDesk.gd" id="fit"]
+[ext_resource type="Shader" path="res://scenes/office/desk_surface.gdshader" id="surface"]
+
+[sub_resource type="ShaderMaterial" id="Worktop"]
+resource_local_to_scene = true
+shader = ExtResource("surface")
+shader_parameter/walnut = Color(0.3882, 0.3176, 0.2667, 1)
+shader_parameter/leather = Color(0.2745, 0.3059, 0.302, 1)
+shader_parameter/ink = Color(0.8745, 0.6745, 0.3569, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.7686, 0.6078, 0.3765, 1)
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.2157, 0.2784, 0.2706, 1)
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.8824, 0.8157, 0.651, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ink"]
+albedo_color = Color(0.3294, 0.4902, 0.502, 1)
+
+[sub_resource type="StandardMaterial3D" id="Carton"]
+albedo_color = Color(0.7137, 0.5176, 0.3451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tape"]
+albedo_color = Color(0.8627, 0.7137, 0.549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ruby"]
+albedo_color = Color(0.6275, 0.3294, 0.2431, 1)
+
+[sub_resource type="BoxMesh" id="DesktopMesh"]
+resource_local_to_scene = true
+size = Vector3(8, 0.16, 5)
+
+[sub_resource type="BoxMesh" id="Parcel0Mesh"]
+size = Vector3(0.87, 0.4, 0.68)
+
+[sub_resource type="BoxMesh" id="Seal0Mesh"]
+size = Vector3(0.15, 0.408, 0.688)
+
+[sub_resource type="BoxMesh" id="Waybill0Mesh"]
+size = Vector3(0.26, 0.012, 0.2)
+
+[sub_resource type="BoxMesh" id="Parcel1Mesh"]
+size = Vector3(1.1, 0.48, 0.83)
+
+[sub_resource type="BoxMesh" id="Seal1Mesh"]
+size = Vector3(0.15, 0.488, 0.838)
+
+[sub_resource type="BoxMesh" id="ClipboardMesh"]
+size = Vector3(1.24, 0.08, 1.68)
+
+[sub_resource type="BoxMesh" id="ManifestMesh"]
+size = Vector3(1.08, 0.02, 1.48)
+
+[sub_resource type="BoxMesh" id="ClipMesh"]
+size = Vector3(0.44, 0.055, 0.14)
+
+[sub_resource type="BoxMesh" id="ManifestLine0Mesh"]
+size = Vector3(0.42, 0.006, 0.02)
+
+[sub_resource type="BoxMesh" id="ManifestLine1Mesh"]
+size = Vector3(0.68, 0.006, 0.02)
+
+[node name="PackingBench" type="Node3D"]
+script = ExtResource("fit")
+
+[node name="Desktop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("DesktopMesh")
+material_override = SubResource("Worktop")
+
+[node name="Drawing" type="Node3D" parent="."]
+
+
+[node name="Instruments" type="Node3D" parent="."]
+
+
+[node name="Parcel0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.18, 0.2, -0.47)
+mesh = SubResource("Parcel0Mesh")
+material_override = SubResource("Carton")
+
+[node name="Seal0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.18, 0.2, -0.47)
+mesh = SubResource("Seal0Mesh")
+material_override = SubResource("Tape")
+
+[node name="Waybill0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.07, 0.412, -0.47)
+mesh = SubResource("Waybill0Mesh")
+material_override = SubResource("Paper")
+
+[node name="Parcel1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.17, 0.24, 0.32)
+mesh = SubResource("Parcel1Mesh")
+material_override = SubResource("Carton")
+
+[node name="Seal1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.17, 0.24, 0.32)
+mesh = SubResource("Seal1Mesh")
+material_override = SubResource("Tape")
+
+[node name="Waybill1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.42, 0.492, 0.32)
+mesh = SubResource("Waybill0Mesh")
+material_override = SubResource("Paper")
+
+[node name="Clipboard" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("ClipboardMesh")
+material_override = SubResource("Carton")
+
+[node name="Manifest" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.105, 0)
+mesh = SubResource("ManifestMesh")
+material_override = SubResource("Paper")
+
+[node name="Clip" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.14, -0.68)
+mesh = SubResource("ClipMesh")
+material_override = SubResource("Metal")
+
+[node name="ManifestLine0" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, -0.42)
+mesh = SubResource("ManifestLine0Mesh")
+material_override = SubResource("Ink")
+
+[node name="ManifestLine1" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, -0.27)
+mesh = SubResource("ManifestLine1Mesh")
+material_override = SubResource("Ink")
+
+[node name="ManifestLine2" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, -0.12)
+mesh = SubResource("ManifestLine1Mesh")
+material_override = SubResource("Ink")
+
+[node name="ManifestLine3" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, 0.03)
+mesh = SubResource("ManifestLine0Mesh")
+material_override = SubResource("Ink")
+
+[node name="ManifestLine4" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, 0.18)
+mesh = SubResource("ManifestLine1Mesh")
+material_override = SubResource("Ink")
+
+[node name="ManifestLine5" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, 0.33)
+mesh = SubResource("ManifestLine1Mesh")
+material_override = SubResource("Ink")
+
+[node name="ManifestLine6" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.08, 0.123, 0.48)
+mesh = SubResource("ManifestLine0Mesh")
+material_override = SubResource("Ink")

@@ -2,8 +2,13 @@ extends Node3D
 ## Board scene: 3D tiles, input, HUD; core rules live in `BoardManager.gd`.
 
 const TILE_SCENE := preload("res://scenes/Tile.tscn")
-const OFFICE_DESK := preload("res://scenes/office/OfficeDesk.tscn")
-const RESEARCH_CONSOLE := preload("res://scenes/research/ResearchConsole.tscn")
+const WORKSTATIONS := [
+	preload("res://scenes/interiors/ClockBench.tscn"),
+	preload("res://scenes/interiors/AtlasTable.tscn"),
+	preload("res://scenes/office/OfficeDesk.tscn"),
+	preload("res://scenes/interiors/PackingBench.tscn"),
+	preload("res://scenes/research/ResearchConsole.tscn"),
+]
 const CELL_SIZE := 0.36
 const PEDESTAL_TOP_Y := 0.08
 const TILE_CENTER_Y := PEDESTAL_TOP_Y + 0.034
@@ -102,14 +107,10 @@ func _ready() -> void:
 	_board.many_safe_tiles_revealed.connect(_on_many_safe_tiles_revealed)
 	_apply_board_visual_baseline()
 	_spawn_board_shell()
-	if _building_index in [2, 4]:
-		var workstation := RESEARCH_CONSOLE if _building_index == 4 else OFFICE_DESK
-		var desk := workstation.instantiate() as OfficeDesk
-		_board_frame.add_child(desk)
-		desk.fit_to_grid(Vector2(_w, _h) * CELL_SIZE, PEDESTAL_TOP_Y)
-	else:
-		_build_board_pedestal()
-		_rebuild_board_frame()
+	var style := clampi(_building_index, 0, WORKSTATIONS.size() - 1)
+	var desk := WORKSTATIONS[style].instantiate() as OfficeDesk
+	_board_frame.add_child(desk)
+	desk.fit_to_grid(Vector2(_w, _h) * CELL_SIZE, PEDESTAL_TOP_Y)
 	if _board is TutorialBoard:
 		var tutorial := _board as TutorialBoard
 		tutorial.prompt_requested.connect(_show_tutorial_step)
@@ -380,7 +381,10 @@ func _apply_board_visual_baseline() -> void:
 	if _world_environment:
 		_world_environment.environment = VisualTheme.make_board_environment(_building_index)
 	if _room_floor_mesh:
-		_room_floor_mesh.material_override = VisualTheme.board_room_floor(_building_index)
+		var floor_finish := ShaderMaterial.new()
+		floor_finish.shader = preload("res://scenes/interiors/floor.gdshader")
+		floor_finish.set_shader_parameter(&"room", _building_index)
+		_room_floor_mesh.material_override = floor_finish
 	_build_room_shell()
 	_setup_board_lights()
 	_configure_mine_explosion()
@@ -444,27 +448,6 @@ func _add_room_slab(parent: Node3D, pos: Vector3, size: Vector3, mat: StandardMa
 	mi.material_override = mat.duplicate()
 	mi.position = pos
 	parent.add_child(mi)
-
-
-func _build_board_pedestal() -> void:
-	if not is_instance_valid(_room_shell):
-		return
-	var half_w := _w * CELL_SIZE * 0.5 + 0.52
-	var half_h := _h * CELL_SIZE * 0.5 + 0.52
-	var pedestal := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(half_w * 2.0, PEDESTAL_TOP_Y, half_h * 2.0)
-	pedestal.mesh = bm
-	pedestal.position = Vector3(0.0, PEDESTAL_TOP_Y * 0.5, 0.0)
-	pedestal.material_override = VisualTheme.board_pedestal(_building_index)
-	_room_shell.add_child(pedestal)
-	var rim := MeshInstance3D.new()
-	var rim_mesh := BoxMesh.new()
-	rim_mesh.size = Vector3(half_w * 2.0 + 0.14, 0.05, half_h * 2.0 + 0.14)
-	rim.mesh = rim_mesh
-	rim.position = Vector3(0.0, PEDESTAL_TOP_Y + 0.025, 0.0)
-	rim.material_override = VisualTheme.board_accent_strip(_building_index)
-	_room_shell.add_child(rim)
 
 
 func _setup_board_lights() -> void:
@@ -669,38 +652,6 @@ func _on_mine_continue_pressed() -> void:
 	_board.reset_for_new_board_same_size()
 	_refresh_all_cells_visual()
 	_ui_state = LevelUiState.PLAYING
-
-
-func _rebuild_board_frame() -> void:
-	if not is_instance_valid(_board_frame):
-		return
-	while _board_frame.get_child_count() > 0:
-		var c: Node = _board_frame.get_child(0)
-		_board_frame.remove_child(c)
-		c.free()
-	var half_w := _w * CELL_SIZE * 0.5
-	var half_h := _h * CELL_SIZE * 0.5
-	var margin := 0.22
-	var thick := 0.11
-	var depth := 0.12
-	var y := PEDESTAL_TOP_Y + 0.01
-	var mat := VisualTheme.board_frame_wood(_building_index)
-	var span_x := 2.0 * half_w + 2.0 * margin + thick * 2.0
-	var span_z := 2.0 * half_h + 2.0 * margin + thick * 2.0
-	_add_frame_slab(_board_frame, Vector3(0, y, half_h + margin + thick * 0.5), Vector3(span_x, depth, thick), mat)
-	_add_frame_slab(_board_frame, Vector3(0, y, -half_h - margin - thick * 0.5), Vector3(span_x, depth, thick), mat)
-	_add_frame_slab(_board_frame, Vector3(-half_w - margin - thick * 0.5, y, 0), Vector3(thick, depth, span_z), mat)
-	_add_frame_slab(_board_frame, Vector3(half_w + margin + thick * 0.5, y, 0), Vector3(thick, depth, span_z), mat)
-
-
-func _add_frame_slab(parent: Node3D, pos: Vector3, size: Vector3, mat: StandardMaterial3D) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat.duplicate()
-	mi.position = pos
-	parent.add_child(mi)
 
 
 func _on_board_level_solved() -> void:

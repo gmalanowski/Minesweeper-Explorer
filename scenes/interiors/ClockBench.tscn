@@ -1,0 +1,500 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scenes/office/OfficeDesk.gd" id="fit"]
+[ext_resource type="Shader" path="res://scenes/office/desk_surface.gdshader" id="surface"]
+
+[sub_resource type="ShaderMaterial" id="Worktop"]
+resource_local_to_scene = true
+shader = ExtResource("surface")
+shader_parameter/walnut = Color(0.4392, 0.2706, 0.1804, 1)
+shader_parameter/leather = Color(0.149, 0.2784, 0.2431, 1)
+shader_parameter/ink = Color(0.7882, 0.6471, 0.4235, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.7686, 0.6078, 0.3765, 1)
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.2157, 0.2784, 0.2706, 1)
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.8824, 0.8157, 0.651, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ink"]
+albedo_color = Color(0.3294, 0.4902, 0.502, 1)
+
+[sub_resource type="StandardMaterial3D" id="Carton"]
+albedo_color = Color(0.7137, 0.5176, 0.3451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tape"]
+albedo_color = Color(0.8627, 0.7137, 0.549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ruby"]
+albedo_color = Color(0.6275, 0.3294, 0.2431, 1)
+
+[sub_resource type="BoxMesh" id="DesktopMesh"]
+resource_local_to_scene = true
+size = Vector3(8, 0.16, 5)
+
+[sub_resource type="TorusMesh" id="Gear0Mesh"]
+inner_radius = 0.236
+outer_radius = 0.34
+rings = 48
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="Pin0Mesh"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.115
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="Tooth0_0Mesh"]
+size = Vector3(0.096, 0.09, 0.132)
+
+[sub_resource type="BoxMesh" id="Spoke0_0Mesh"]
+size = Vector3(0.048, 0.07, 0.572)
+
+[sub_resource type="TorusMesh" id="Gear1Mesh"]
+inner_radius = 0.171
+outer_radius = 0.246
+rings = 48
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="Pin1Mesh"]
+top_radius = 0.0435
+bottom_radius = 0.0435
+height = 0.115
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="Tooth1_0Mesh"]
+size = Vector3(0.0696, 0.09, 0.0957)
+
+[sub_resource type="BoxMesh" id="Spoke1_0Mesh"]
+size = Vector3(0.0348, 0.07, 0.4147)
+
+[sub_resource type="TorusMesh" id="Gear2Mesh"]
+inner_radius = 0.112
+outer_radius = 0.162
+rings = 48
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="Pin2Mesh"]
+top_radius = 0.028499999999999998
+bottom_radius = 0.028499999999999998
+height = 0.115
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="Tooth2_0Mesh"]
+size = Vector3(0.0456, 0.09, 0.0627)
+
+[sub_resource type="BoxMesh" id="Spoke2_0Mesh"]
+size = Vector3(0.0228, 0.07, 0.2717)
+
+[sub_resource type="CylinderMesh" id="TimepieceMesh"]
+top_radius = 0.65
+bottom_radius = 0.65
+height = 0.13
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="DialMesh"]
+top_radius = 0.59
+bottom_radius = 0.59
+height = 0.025
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="Minute0Mesh"]
+size = Vector3(0.028, 0.013, 0.1)
+
+[sub_resource type="BoxMesh" id="HourMesh"]
+size = Vector3(0.038, 0.021, 0.3)
+
+[sub_resource type="BoxMesh" id="MinuteMesh"]
+size = Vector3(0.038, 0.021, 0.44)
+
+[node name="ClockBench" type="Node3D"]
+script = ExtResource("fit")
+
+[node name="Desktop" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("DesktopMesh")
+material_override = SubResource("Worktop")
+
+[node name="Drawing" type="Node3D" parent="."]
+
+
+[node name="Instruments" type="Node3D" parent="."]
+
+
+[node name="Gear0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.08, -0.19)
+mesh = SubResource("Gear0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Pin0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.07, -0.19)
+mesh = SubResource("Pin0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Tooth0_0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.08, 0.154)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.06074, 0.08, 0.11993)
+rotation = Vector3(0, 0.4488, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.05895, 0.08, 0.02448)
+rotation = Vector3(0, 0.8976, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.12538, 0.08, -0.11345)
+rotation = Vector3(0, 1.3464, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.12538, 0.08, -0.26655)
+rotation = Vector3(0, 1.7952, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.05895, 0.08, -0.40448)
+rotation = Vector3(0, 2.24399, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.06074, 0.08, -0.49993)
+rotation = Vector3(0, 2.69279, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_7" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.08, -0.534)
+rotation = Vector3(0, 3.14159, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_8" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.35926, 0.08, -0.49993)
+rotation = Vector3(0, 3.59039, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_9" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.47895, 0.08, -0.40448)
+rotation = Vector3(0, 4.03919, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_10" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.54538, 0.08, -0.26655)
+rotation = Vector3(0, 4.48799, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_11" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.54538, 0.08, -0.11345)
+rotation = Vector3(0, 4.93679, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_12" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.47895, 0.08, 0.02448)
+rotation = Vector3(0, 5.38559, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth0_13" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.35926, 0.08, 0.11993)
+rotation = Vector3(0, 5.83439, 0)
+mesh = SubResource("Tooth0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke0_0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.08, -0.19)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Spoke0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke0_1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.08, -0.19)
+rotation = Vector3(0, 1.0472, 0)
+mesh = SubResource("Spoke0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke0_2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.21, 0.08, -0.19)
+rotation = Vector3(0, 2.0944, 0)
+mesh = SubResource("Spoke0_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Gear1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.08, 0.36)
+mesh = SubResource("Gear1Mesh")
+material_override = SubResource("Brass")
+
+[node name="Pin1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.07, 0.36)
+mesh = SubResource("Pin1Mesh")
+material_override = SubResource("Metal")
+
+[node name="Tooth1_0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.08, 0.6094)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.50659, 0.08, 0.56177)
+rotation = Vector3(0, 0.62832, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.59719, 0.08, 0.43707)
+rotation = Vector3(0, 1.25664, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.59719, 0.08, 0.28293)
+rotation = Vector3(0, 1.88496, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.50659, 0.08, 0.15823)
+rotation = Vector3(0, 2.51327, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.08, 0.1106)
+rotation = Vector3(0, 3.14159, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.21341, 0.08, 0.15823)
+rotation = Vector3(0, 3.76991, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_7" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.12281, 0.08, 0.28293)
+rotation = Vector3(0, 4.39823, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_8" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.12281, 0.08, 0.43707)
+rotation = Vector3(0, 5.02655, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth1_9" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.21341, 0.08, 0.56177)
+rotation = Vector3(0, 5.65487, 0)
+mesh = SubResource("Tooth1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke1_0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.08, 0.36)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Spoke1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke1_1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.08, 0.36)
+rotation = Vector3(0, 1.0472, 0)
+mesh = SubResource("Spoke1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke1_2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(0.36, 0.08, 0.36)
+rotation = Vector3(0, 2.0944, 0)
+mesh = SubResource("Spoke1_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Gear2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.08, 0.63)
+mesh = SubResource("Gear2Mesh")
+material_override = SubResource("Brass")
+
+[node name="Pin2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.07, 0.63)
+mesh = SubResource("Pin2Mesh")
+material_override = SubResource("Metal")
+
+[node name="Tooth2_0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.08, 0.7934)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.26446, 0.08, 0.74554)
+rotation = Vector3(0, 0.7854, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.2166, 0.08, 0.63)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_3" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.26446, 0.08, 0.51446)
+rotation = Vector3(0, 2.35619, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_4" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.08, 0.4666)
+rotation = Vector3(0, 3.14159, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_5" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.49554, 0.08, 0.51446)
+rotation = Vector3(0, 3.92699, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_6" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.5434, 0.08, 0.63)
+rotation = Vector3(0, 4.71239, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Tooth2_7" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.49554, 0.08, 0.74554)
+rotation = Vector3(0, 5.49779, 0)
+mesh = SubResource("Tooth2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke2_0" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.08, 0.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Spoke2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke2_1" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.08, 0.63)
+rotation = Vector3(0, 1.0472, 0)
+mesh = SubResource("Spoke2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Spoke2_2" type="MeshInstance3D" parent="Drawing"]
+position = Vector3(-0.38, 0.08, 0.63)
+rotation = Vector3(0, 2.0944, 0)
+mesh = SubResource("Spoke2_0Mesh")
+material_override = SubResource("Brass")
+
+[node name="Timepiece" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("TimepieceMesh")
+material_override = SubResource("Brass")
+
+[node name="Dial" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.16, 0)
+mesh = SubResource("DialMesh")
+material_override = SubResource("Paper")
+
+[node name="Minute0" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.18, 0.51)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute1" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.255, 0.18, 0.44167)
+rotation = Vector3(0, 0.5236, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute2" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.44167, 0.18, 0.255)
+rotation = Vector3(0, 1.0472, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute3" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.51, 0.18, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute4" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.44167, 0.18, -0.255)
+rotation = Vector3(0, 2.0944, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute5" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.255, 0.18, -0.44167)
+rotation = Vector3(0, 2.61799, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute6" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0, 0.18, -0.51)
+rotation = Vector3(0, 3.14159, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute7" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.255, 0.18, -0.44167)
+rotation = Vector3(0, 3.66519, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute8" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.44167, 0.18, -0.255)
+rotation = Vector3(0, 4.18879, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute9" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.51, 0.18, -0)
+rotation = Vector3(0, 4.71239, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute10" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.44167, 0.18, 0.255)
+rotation = Vector3(0, 5.23599, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Minute11" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.255, 0.18, 0.44167)
+rotation = Vector3(0, 5.75959, 0)
+mesh = SubResource("Minute0Mesh")
+material_override = SubResource("Metal")
+
+[node name="Hour" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(0.11934, 0.2, 0.09087)
+rotation = Vector3(0, 0.92, 0)
+mesh = SubResource("HourMesh")
+material_override = SubResource("Metal")
+
+[node name="Minute" type="MeshInstance3D" parent="Instruments"]
+position = Vector3(-0.13314, 0.2, 0.17514)
+rotation = Vector3(0, -0.65, 0)
+mesh = SubResource("MinuteMesh")
+material_override = SubResource("Metal")

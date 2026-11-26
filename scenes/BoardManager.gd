@@ -1,5 +1,5 @@
 class_name BoardManager
-extends RefCounted
+extends MineGrid
 ## Pure Minesweeper rules: grid, mines on first reveal, flood fill, flags, scores (+5 / +10 / +50), GameManager win/loss.
 
 const SCORE_REVEAL_SAFE: int = 5
@@ -19,11 +19,8 @@ signal mine_detonated(at: Vector2i)
 ## Presentation only: many safe cells revealed in one click (flood fill).
 signal many_safe_tiles_revealed(count: int, origin: Vector2i)
 
-var width: int = 0
-var height: int = 0
 
 var _rng: RandomNumberGenerator
-var _grid: Array = []
 var _mine_total: int = 0
 var _flags_placed: int = 0
 var _first_click: bool = true
@@ -42,6 +39,7 @@ func setup(p_width: int, p_height: int, p_mine_count: int, rng: RandomNumberGene
 	_flags_placed = 0
 	_first_click = true
 	_playing = true
+	_cache_cell = Vector2i(-1, -1)
 	_build_empty_grid()
 	_sync_flags_to_game_manager()
 
@@ -60,12 +58,6 @@ func get_flags_placed() -> int:
 
 func mines_are_planted() -> bool:
 	return not _first_click
-
-
-func get_cell(x: int, y: int) -> Dictionary:
-	if not _in_bounds(x, y):
-		return {"mine": false, "revealed": false, "flagged": false, "adj": 0}
-	return _grid[x][y]
 
 
 ## Left click: reveal. Flagged and revealed cells are no-ops.
@@ -181,19 +173,10 @@ func reset_for_new_board_same_size() -> void:
 	_flags_placed = 0
 	_first_click = true
 	_playing = true
+	_cache_cell = Vector2i(-1, -1)
 	_build_empty_grid()
 	board_refresh_requested.emit()
 	_sync_flags_to_game_manager()
-
-
-func _build_empty_grid() -> void:
-	_cache_cell = Vector2i(-1, -1)
-	_grid.clear()
-	for x in range(width):
-		var col: Array = []
-		for y in range(height):
-			col.append({"mine": false, "revealed": false, "flagged": false, "flag_rewarded": false, "adj": 0})
-		_grid.append(col)
 
 
 ## Reserve a zero cell and its neighbors without changing mine count or first-click safety.
@@ -241,77 +224,6 @@ func _plant_mines(reserved: Rect2i, count: int, cache_area := Rect2i()) -> void:
 		_grid[p.x][p.y]["mine"] = true
 
 
-func _compute_adjacency() -> void:
-	for x in range(width):
-		for y in range(height):
-			var cell: Dictionary = _grid[x][y]
-			if cell["mine"]:
-				cell["adj"] = -1
-				continue
-			var n := 0
-			for dx in range(-1, 2):
-				for dy in range(-1, 2):
-					if dx == 0 and dy == 0:
-						continue
-					var nx := x + dx
-					var ny := y + dy
-					if not _in_bounds(nx, ny):
-						continue
-					if _grid[nx][ny]["mine"]:
-						n += 1
-			cell["adj"] = n
-
-
-## Iterative flood fill (avoids deep recursion / stack overflow on large boards).
-func _flood_reveal_safe(x: int, y: int) -> int:
-	var count := 0
-	var stack: Array[Vector2i] = [Vector2i(x, y)]
-	while not stack.is_empty():
-		var p: Vector2i = stack.pop_back()
-		var cx := p.x
-		var cy := p.y
-		if not _in_bounds(cx, cy):
-			continue
-		var c: Dictionary = _grid[cx][cy]
-		if c["revealed"] or c["flagged"] or c["mine"]:
-			continue
-		c["revealed"] = true
-		GameManager.add_score(SCORE_REVEAL_SAFE)
-		_emit_cell(cx, cy)
-		if p == _cache_cell:
-			_collect_cache(p)
-		count += 1
-		if int(c["adj"]) != 0:
-			continue
-		for dx in range(-1, 2):
-			for dy in range(-1, 2):
-				if dx == 0 and dy == 0:
-					continue
-				var nx := cx + dx
-				var ny := cy + dy
-				if not _in_bounds(nx, ny):
-					continue
-				stack.append(Vector2i(nx, ny))
-	return count
-
-
-func _all_safe_revealed() -> bool:
-	for x in range(width):
-		for y in range(height):
-			var c: Dictionary = _grid[x][y]
-			if not c["mine"] and not c["revealed"]:
-				return false
-	return true
-
-
-func _reveal_all_mines_for_display() -> void:
-	for x in range(width):
-		for y in range(height):
-			var c: Dictionary = _grid[x][y]
-			if c["mine"]:
-				c["revealed"] = true
-
-
 func _sync_flags_to_game_manager() -> void:
 	GameManager.set_flags_remaining(maxi(0, _mine_total - _flags_placed))
 
@@ -320,5 +232,8 @@ func _emit_cell(x: int, y: int) -> void:
 	cell_changed.emit(x, y)
 
 
-func _in_bounds(x: int, y: int) -> bool:
-	return x >= 0 and y >= 0 and x < width and y < height
+func _on_safe_opened(at: Vector2i) -> void:
+	GameManager.add_score(SCORE_REVEAL_SAFE)
+	_emit_cell(at.x, at.y)
+	if at == _cache_cell:
+		_collect_cache(at)

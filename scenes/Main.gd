@@ -20,7 +20,7 @@ const STAR_COUNT := 72
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var saved := GameManager.has_checkpoint()
-	%BtnPlay.text = "CONTINUE" if saved else "PLAY"
+	%BtnPlay.text = "CONTINUE CAMPAIGN" if saved else "SINGLE PLAYER"
 	%BtnNew.visible = saved
 	_build_background_silhouette()
 	_build_sky_stars()
@@ -135,6 +135,11 @@ func _start_new_campaign() -> void:
 	else:
 		$SaveError.popup_centered()
 
+
+
+func _on_local_pressed() -> void:
+	PrototypeAudio.play_ui_click()
+	await ScreenFade.change_scene_to_file("res://scenes/duel/Tournament.tscn")
 
 
 func _on_options_pressed() -> void:

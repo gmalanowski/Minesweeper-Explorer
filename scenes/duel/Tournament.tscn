@@ -1,0 +1,296 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/duel/Tournament.gd" id="match"]
+
+[ext_resource type="Script" path="res://scenes/duel/DuelGridView.gd" id="grid"]
+
+[sub_resource type="StyleBoxFlat" id="Board"]
+bg_color = Color(0.098, 0.169, 0.212, 1)
+border_color = Color(0.204, 0.294, 0.337, 1)
+border_width_left = 1
+content_margin_left = 20
+border_width_top = 1
+content_margin_top = 14
+border_width_right = 1
+content_margin_right = 20
+border_width_bottom = 1
+content_margin_bottom = 14
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Dialog"]
+bg_color = Color(0.102, 0.18, 0.224, 1)
+border_color = Color(0.329, 0.4, 0.459, 1)
+border_width_left = 1
+content_margin_left = 20
+border_width_top = 1
+content_margin_top = 14
+border_width_right = 1
+content_margin_right = 20
+border_width_bottom = 1
+content_margin_bottom = 14
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+bg_color = Color(0.188, 0.282, 0.322, 1)
+border_color = Color(0.325, 0.439, 0.502, 1)
+border_width_left = 1
+content_margin_left = 20
+border_width_top = 1
+content_margin_top = 14
+border_width_right = 1
+content_margin_right = 20
+border_width_bottom = 1
+content_margin_bottom = 14
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+bg_color = Color(0.137, 0.388, 0.369, 1)
+border_color = Color(0.408, 0.702, 0.631, 1)
+border_width_left = 1
+content_margin_left = 20
+border_width_top = 1
+content_margin_top = 14
+border_width_right = 1
+content_margin_right = 20
+border_width_bottom = 1
+content_margin_bottom = 14
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.216, 0.416, 0.463, 1)
+border_color = Color(0.667, 0.788, 0.784, 1)
+border_width_left = 1
+content_margin_left = 20
+border_width_top = 1
+content_margin_top = 14
+border_width_right = 1
+content_margin_right = 20
+border_width_bottom = 1
+content_margin_bottom = 14
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="ClockPanel"]
+bg_color = Color(0.137, 0.22, 0.271, 1)
+border_color = Color(0.204, 0.325, 0.392, 1)
+border_width_left = 1
+content_margin_left = 20
+border_width_top = 1
+content_margin_top = 14
+border_width_right = 1
+content_margin_right = 20
+border_width_bottom = 1
+content_margin_bottom = 14
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[node name="Tournament" type="Control"]
+script = ExtResource("match")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Background" type="ColorRect" parent="."]
+color = Color(0.055, 0.106, 0.145, 1)
+mouse_filter = 2
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Playfield" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 36
+offset_right = -36
+offset_top = 24
+offset_bottom = -24
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 14
+
+[node name="Bar" type="HBoxContainer" parent="Playfield"]
+theme_override_constants/separation = 18
+
+[node name="RoundTitle" type="Label" parent="Playfield/Bar"]
+unique_name_in_owner = true
+text = "Local tournament"
+theme_override_colors/font_color = Color(0.89, 0.925, 0.929, 1)
+theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 3
+
+[node name="Clock" type="Label" parent="Playfield/Bar"]
+unique_name_in_owner = true
+text = "1:30"
+theme_override_colors/font_color = Color(1.0, 0.855, 0.616, 1)
+theme_override_font_sizes/font_size = 27
+
+[node name="Pause" type="Button" parent="Playfield/Bar"]
+unique_name_in_owner = true
+text = "Pause · Esc"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Button")
+theme_override_styles/hover = SubResource("Hover")
+theme_override_styles/pressed = SubResource("Hover")
+theme_override_font_sizes/font_size = 18
+
+[node name="Boards" type="HBoxContainer" parent="Playfield"]
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="Left" type="PanelContainer" parent="Playfield/Boards"]
+theme_override_styles/panel = SubResource("Board")
+size_flags_horizontal = 3
+
+[node name="Stack" type="VBoxContainer" parent="Playfield/Boards/Left"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Playfield/Boards/Left/Stack"]
+
+
+[node name="LeftName" type="Label" parent="Playfield/Boards/Left/Stack/Header"]
+unique_name_in_owner = true
+text = "Player 1"
+theme_override_colors/font_color = Color(0.502, 0.867, 0.788, 1)
+theme_override_font_sizes/font_size = 26
+size_flags_horizontal = 3
+
+[node name="LeftScore" type="Label" parent="Playfield/Boards/Left/Stack/Header"]
+unique_name_in_owner = true
+text = "0 pts"
+theme_override_colors/font_color = Color(0.89, 0.925, 0.929, 1)
+theme_override_font_sizes/font_size = 26
+
+[node name="LeftState" type="Label" parent="Playfield/Boards/Left/Stack"]
+unique_name_in_owner = true
+text = ""
+theme_override_colors/font_color = Color(0.675, 0.741, 0.776, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="LeftGrid" type="Control" parent="Playfield/Boards/Left/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("grid")
+
+[node name="LeftKeys" type="Label" parent="Playfield/Boards/Left/Stack"]
+unique_name_in_owner = true
+text = "W A S D   Move      F   Reveal      G   Flag"
+theme_override_colors/font_color = Color(0.502, 0.867, 0.788, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Right" type="PanelContainer" parent="Playfield/Boards"]
+theme_override_styles/panel = SubResource("Board")
+size_flags_horizontal = 3
+
+[node name="Stack" type="VBoxContainer" parent="Playfield/Boards/Right"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Playfield/Boards/Right/Stack"]
+
+
+[node name="RightName" type="Label" parent="Playfield/Boards/Right/Stack/Header"]
+unique_name_in_owner = true
+text = "Player 2"
+theme_override_colors/font_color = Color(1.0, 0.769, 0.557, 1)
+theme_override_font_sizes/font_size = 26
+size_flags_horizontal = 3
+
+[node name="RightScore" type="Label" parent="Playfield/Boards/Right/Stack/Header"]
+unique_name_in_owner = true
+text = "0 pts"
+theme_override_colors/font_color = Color(0.89, 0.925, 0.929, 1)
+theme_override_font_sizes/font_size = 26
+
+[node name="RightState" type="Label" parent="Playfield/Boards/Right/Stack"]
+unique_name_in_owner = true
+text = ""
+theme_override_colors/font_color = Color(0.675, 0.741, 0.776, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="RightGrid" type="Control" parent="Playfield/Boards/Right/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("grid")
+
+[node name="RightKeys" type="Label" parent="Playfield/Boards/Right/Stack"]
+unique_name_in_owner = true
+text = "Arrow keys   Move      Enter   Reveal      /   Flag"
+theme_override_colors/font_color = Color(1.0, 0.769, 0.557, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.025, 0.055, 0.075, 0.90)
+mouse_filter = 0
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Shade/Center"]
+theme_override_styles/panel = SubResource("Dialog")
+custom_minimum_size = Vector2(690, 0)
+
+[node name="Stack" type="VBoxContainer" parent="Shade/Center/Card"]
+theme_override_constants/separation = 18
+
+[node name="Heading" type="Label" parent="Shade/Center/Card/Stack"]
+unique_name_in_owner = true
+text = "Local tournament"
+theme_override_colors/font_color = Color(1.0, 0.886, 0.682, 1)
+theme_override_font_sizes/font_size = 38
+
+[node name="Copy" type="Label" parent="Shade/Center/Card/Stack"]
+unique_name_in_owner = true
+text = ""
+theme_override_colors/font_color = Color(0.776, 0.847, 0.859, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Shade/Center/Card/Stack"]
+theme_override_constants/separation = 12
+
+[node name="Primary" type="Button" parent="Shade/Center/Card/Stack/Actions"]
+unique_name_in_owner = true
+text = "Play 3 rounds"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Primary")
+theme_override_styles/hover = SubResource("Hover")
+theme_override_styles/pressed = SubResource("Hover")
+theme_override_font_sizes/font_size = 18
+
+[node name="Secondary" type="Button" parent="Shade/Center/Card/Stack/Actions"]
+unique_name_in_owner = true
+text = "Play 5 rounds"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Button")
+theme_override_styles/hover = SubResource("Hover")
+theme_override_styles/pressed = SubResource("Hover")
+theme_override_font_sizes/font_size = 18
+
+[node name="Menu" type="Button" parent="Shade/Center/Card/Stack"]
+unique_name_in_owner = true
+text = "Back to main menu"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Button")
+theme_override_styles/hover = SubResource("Hover")
+theme_override_styles/pressed = SubResource("Hover")
+theme_override_font_sizes/font_size = 18

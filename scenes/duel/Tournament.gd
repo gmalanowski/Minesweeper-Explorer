@@ -9,6 +9,8 @@ var previous_phase := Phase.LOBBY
 var rounds := 3
 var round_no := 0
 var clock := 0.0
+var countdown_tick := -1
+var clock_tween: Tween
 var totals: Array[int] = [0, 0]
 var campaign_clock_was_on := true
 @onready var views: Array[DuelGridView] = [%LeftGrid, %RightGrid]
@@ -99,6 +101,18 @@ func _process(delta: float) -> void:
 
 
 func _refresh_clock() -> void:
+	var tick := ceili(clock) if phase == Phase.COUNTDOWN else -1
+	if tick != countdown_tick:
+		countdown_tick = tick
+		if clock_tween:
+			clock_tween.kill()
+		var label := %Clock as Label
+		label.modulate = Color.WHITE
+		if tick > 0:
+			label.modulate = Color("#ffc48e")
+			clock_tween = create_tween()
+			clock_tween.set_trans(Tween.TRANS_SINE)
+			clock_tween.tween_property(label, "modulate", Color.WHITE, 0.55)
 	%Clock.text = "Ready  %d" % ceili(clock) if phase == Phase.COUNTDOWN else "%d:%02d" % [floori(ceili(clock) / 60.0), ceili(clock) % 60]
 
 
